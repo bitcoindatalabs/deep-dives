@@ -1,4 +1,4 @@
-# ⚡ What Does It Cost to Force-Close a Lightning Channel? (paper 03, explained)
+# ⚡ What Does It Cost to Force-Close a Lightning Channel? (the paper, explained)
 
 > **Paper:** [arXiv:2611.16311](https://arxiv.org/abs/2611.16311) · data cutoff 2026-10-31 (block 974,041)
 > **Interactive Report:** [`./index.html`](./index.html)
@@ -7,8 +7,8 @@
 ---
 
 ## 📌 What this page is
-A short guide to Paper 03 (*What Does It Cost to Force-Close a Lightning Channel? Evidence from 974,000 Channel
-Closes, 2018–2026*), with interactive charts. Nothing here is new analysis: every number and chart comes from the
+A short guide to our paper *What Does It Cost to Force-Close a Lightning Channel? Evidence from 974,000 Channel
+Closes, 2018–2026*, with interactive charts. Nothing here is new analysis: every number and chart comes from the
 aggregate data and `numbers.tex` generated in the paper repository.
 
 ### Findings
@@ -37,4 +37,4 @@ aggregate data and `numbers.tex` generated in the paper repository.
   `paper/numbers.tex`). Run `python3 run.py --paper-repo /path/to/ln-force-close-costs`.
 * **`data/processed/paper03.json`**: the aggregates behind every chart. Aggregate only; no node, channel, transaction
   ID or address is listed.
-* Shared with papers 01 and 02: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js`.
+* Shared with the other paper guides: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js`.

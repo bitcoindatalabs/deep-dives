@@ -1,4 +1,4 @@
-# ⚡ Does Client Diversity Protect the Lightning Network? (paper 01, explained)
+# ⚡ Does Client Diversity Protect the Lightning Network? (the paper, explained)
 
 > **Status:** Published with the paper; data cutoff 2026-10-04
 > **Interactive Report:** [`./index.html`](./index.html)
@@ -28,4 +28,4 @@ the aggregate data released with the paper.
 * **`run.py`**: builds `data/processed/paper01.json` from a clone of the paper's repository (`data/*.json` and
   `paper/tables/table3_outage_effect.tex`). Run `python run.py --paper-repo /path/to/ln-client-diversity`.
 * **`data/processed/paper01.json`**: the aggregates behind every chart.
-* Shared with the paper 02 page: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js`.
+* Shared with the other paper guides: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js`.

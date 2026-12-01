@@ -1,4 +1,4 @@
-# ⚡ Who Patches the Lightning Network? (paper 02, explained)
+# ⚡ Who Patches the Lightning Network? (the paper, explained)
 
 > **Status:** Published with the paper; data cutoff 2026-10-13
 > **Interactive Report:** [`./index.html`](./index.html)
@@ -30,4 +30,4 @@ the aggregate data and the generated numbers file released with the paper.
 * **`run.py`**: builds `data/processed/paper02.json` from a clone of the paper's repository (`data/*.json` and
   `paper/numbers.tex`). Run `python run.py --paper-repo /path/to/ln-upgrade-dynamics`.
 * **`data/processed/paper02.json`**: the aggregates behind every chart. Aggregate only; no node is listed.
-* Shared with the paper 01 page: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js`.
+* Shared with the other paper guides: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js`.

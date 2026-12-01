@@ -1,4 +1,4 @@
-# ⛏️ Who Sets Bitcoin's Mempool Policy? (paper 05, explained)
+# ⛏️ Who Sets Bitcoin's Mempool Policy? (the paper, explained)
 
 > **Paper:** [arXiv:2611.39760](https://arxiv.org/abs/2611.39760) · blocks to 2026-11-03 (block 974,394), nodes to 2026-11-15
 > **Interactive Report:** [`./index.html`](./index.html)
@@ -7,8 +7,8 @@
 ---
 
 ## 📌 What this page is
-A short guide to Paper 05 (*Who Sets Bitcoin's Mempool Policy? Evidence from Blocks and Node Snapshots,
-2024–2026*), with interactive charts. Nothing here is new analysis: every number and chart comes from the aggregate
+A short guide to our paper *Who Sets Bitcoin's Mempool Policy? Evidence from Blocks and Node Snapshots,
+2024–2026*, with interactive charts. Nothing here is new analysis: every number and chart comes from the aggregate
 data and `numbers.tex` generated in the paper repository.
 
 ### Findings
@@ -38,5 +38,5 @@ data and `numbers.tex` generated in the paper repository.
   `data/pool_adoption_dates.csv` and `paper/numbers.tex`). Run
   `python3 run.py --paper-repo /path/to/mempool-policy-adoption`.
 * **`data/processed/paper05.json`**: the aggregates behind every chart.
-* Shared with papers 01–03: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js` (this page added
+* Shared with the other paper guides: `../../shared/css/explainer.css`, `../../shared/js/explainer-charts.js` (this page added
   the `timeline` chart and release lines on `lines`).
