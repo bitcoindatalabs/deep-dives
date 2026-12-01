@@ -11,12 +11,19 @@ and answers it with interactive charts, and each one stands on its own.
 
 Newest first.
 
+**[Who Sets Bitcoin's Mempool Policy?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-11-who-sets-mempool-policy/)**
+· 2024 – Nov 2026<br>
+A short guide to our paper *Who Sets Bitcoin's Mempool Policy? Evidence from Blocks and Node Snapshots, 2024–2026*.
+Miners cut the fee floor 43 days before Bitcoin Core shipped it, but the rules that protect Lightning exits reached
+half the hashrate 8 to 20 months after release, and on five of six rules most nodes moved last.<br>
+[arXiv:2611.39760](https://arxiv.org/abs/2611.39760) · [source](analyses/2026-11-who-sets-mempool-policy/)
+
 **[What Does It Cost to Force-Close a Lightning Channel?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-11-lightning-force-closes/)**
 · 2018 – Oct 2026<br>
 A short guide to our paper *What Does It Cost to Force-Close a Lightning Channel? Evidence from 974,000 Channel Closes,
 2018–2026*. Fee spikes do not bring waves of force closes. A force close costs two to six times a cooperative close
 and days of locked funds, and since 2021 forwarding nodes lost only 38 payments to missed deadlines.<br>
-[source](analyses/2026-11-lightning-force-closes/)
+[arXiv:2611.16311](https://arxiv.org/abs/2611.16311) · [source](analyses/2026-11-lightning-force-closes/)
 
 **[Who Patches the Lightning Network?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-11-who-patches-lightning/)**
 · 2023 – 2026<br>

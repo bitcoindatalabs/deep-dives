@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Who Sets Bitcoin's Mempool Policy? | Bitcoin Data Labs</title>
+  <meta name="description" content="A short guide to our fifth paper: seven changes to Bitcoin Core's mempool policy in 2024–2026, dated by Core's release, by half the hashrate and by half of reachable nodes. Miners cut the fee floor 43 days before Core shipped it; Lightning's safety rules reached half the hashrate 8 to 20 months after release; most nodes moved last.">
+
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/css/style.css">
+  <link rel="stylesheet" href="../../shared/css/explainer.css">
+</head>
+<body class="has-fixed-header">
+
+  <div class="top-bar app-header-main">
+    <div class="bdl-header-container">
+      <div class="logos-container">
+        <div class="app-logo">
+          <a href="../../index.html" class="app-name">deep-dives</a>
+        </div>
+        <div class="divider"></div>
+        <div class="parent-logo">
+          <a href="https://bitcoindatalabs.org/">
+            <img src="../../logo.svg" alt="Bitcoin Data Labs" class="parent-logo-img" onerror="this.onerror=null; this.src='https://bitcoindatalabs.org/logo.svg';">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <a href="../../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Deep Dives Hub</a>
+
+    <header class="ex-hero">
+      <div class="ex-meta">
+        <span class="dive-badge badge-onchain">On-chain</span>
+        <span class="dive-badge badge-lightning">Lightning</span>
+        <span class="mono">Paper 05 · arXiv:2611.39760 · blocks to 3 Nov 2026, nodes to 15 Nov 2026</span>
+      </div>
+      <h1 class="ex-title">Who sets Bitcoin's mempool policy?</h1>
+      <p class="ex-dek">A short guide to our paper on seven changes to Bitcoin Core's mempool policy in 2024–2026, each dated three times over (Core's release, half the hashrate, half of reachable nodes), and the data behind it.</p>
+      <ul class="ex-links">
+        <li><a href="https://arxiv.org/abs/2611.39760"><i class="fas fa-file-lines"></i> The paper (arXiv)</a></li>
+        <li><a href="https://github.com/bitcoindatalabs/mempool-policy-adoption"><i class="fab fa-github"></i> Code and data</a></li>
+        <li><a href="../2026-11-lightning-force-closes/index.html"><i class="fas fa-arrow-right"></i> Paper 03: force-close costs</a></li>
+        <li><a href="../2026-11-who-patches-lightning/index.html"><i class="fas fa-arrow-right"></i> Paper 02: who patches Lightning?</a></li>
+      </ul>
+    </header>
+
+    <section class="answer" aria-labelledby="summary-h">
+      <p class="lbl" id="summary-h">Summary in plain words</p>
+      <p><strong>Core writes the defaults, but pools decide when a rule is in force, and what a change offered them decided when they moved. Most nodes came last.</strong></p>
+      <ul class="summary">
+        <li><a href="#s1" class="n">1</a><span><strong>Miners cut the fee floor before Core shipped it.</strong> Half the hashrate mined sub-1 sat/vB transactions 43 days before v29.1, when no node relayed them by default.</span></li>
+        <li><a href="#s2" class="n">2</a><span><strong>Lightning's safety rules reached half the hashrate 8 to 20 months after release.</strong> They needed new code and paid adopters at most 0.016% of fee income; the fee floor paid 3.1%.</span></li>
+        <li><a href="#s3" class="n">3</a><span><strong>Pools grouped with AntPool copied its fee floor, not its upgrades.</strong> All 8 followed its fee cut within 11 days; 7 never adopted a safety rule.</span></li>
+        <li><a href="#s4" class="n">4</a><span><strong>On OP_RETURN, neither a setting nor money decided.</strong> The setting form and the code form moved together, reaching half the hashrate 211 days after v30.0.</span></li>
+        <li><a href="#s5" class="n">5</a><span><strong>Most nodes moved last.</strong> On 5 of the 6 rules with their own node defaults (both OP_RETURN forms share one), half the hashrate mined a rule before half of reachable nodes relayed it by default.</span></li>
+      </ul>
+    </section>
+
+    <!-- ===================================================================== 1. FEE FLOOR -->
+    <section class="report-card" id="s1">
+      <h2><span class="num">1</span> Miners cut the fee floor before Core shipped it</h2>
+      <p>A pool can lower its fee floor with two startup settings (<code>-minrelaytxfee</code>, <code>-blockmintxfee</code>), and in summer 2025 most did. Half the hashrate mined sub-1 sat/vB transactions on <strong>22 July 2025</strong>, <strong>43 days</strong> before v29.1 shipped the lower floor. On that day no release relayed them by default; half of reachable nodes did only on 6 September 2026, <strong>411 days</strong> after miners.</p>
+      <p>It paid a little. In the 90 days after half the hashrate adopted, these transactions brought adopting pools <strong>3.1%</strong> of their fee income, 82,889 sat a block. Counting the block subsidy that is 0.03% of revenue, but it is 42 times the share any other rule paid (section 2).</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Share of hashrate mining it, and of nodes relaying it</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> Hashrate</span>
+            <span><i class="ln" style="background: var(--ink-mark);"></i> Reachable nodes</span>
+          </div>
+          <div class="chart" id="c-sub1-curve"></div>
+          <p class="sub">Sub-1 sat/vB, weekly, January 2025 to November 2026. Hashrate: pools that had adopted, by their share of the last 4,320 blocks. Nodes: reachable clearnet nodes whose release relays it by default.</p>
+        </div>
+        <div>
+          <h3>When each large pool adopted</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="dot" style="background: var(--c-lnd);"></i> Adopted</span>
+            <span><i class="ln" style="background: var(--ink-mid);"></i> v29.1 release</span>
+          </div>
+          <div class="chart" id="c-sub1-pools"></div>
+          <p class="sub">Pools with at least 1,000 blocks in the window, by blocks mined. SBI Crypto never adopted.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>A default is not a setting.</strong> Node operators who lowered <code>-minrelaytxfee</code> by hand relayed these transactions before any release did; no count of node versions can show them.</div>
+    </section>
+
+    <!-- ===================================================================== 2. SAFETY RULES -->
+    <section class="report-card" id="s2">
+      <h2><span class="num">2</span> Lightning's safety rules reached half the hashrate 8 to 20 months after release</h2>
+      <p>TRUC, 1p1c package relay, P2A anchors and ephemeral dust let a Lightning channel close with zero-fee pre-signed transactions, the fee added when it closes. Each needed new Core code. Half the hashrate mined TRUC on 4 June 2025, <strong>246 days</strong> after v28.0, and 1p1c packages on 14 June 2025. Ephemeral dust and P2A anchor spends crossed together on 30 May 2026, <strong>414 and 606 days</strong> after their releases, the day Foundry USA, the largest pool, switched them on.</p>
+      <p>None of them paid. Their transactions brought adopting pools at most <strong>0.016%</strong> of fee income, so no pool had a fee reason to upgrade early; the rules reached each pool with its next upgrade.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Share of hashrate that had adopted each rule</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> TRUC</span>
+            <span><i class="ln" style="background: var(--c-eclair);"></i> 1p1c</span>
+            <span><i class="ln" style="background: var(--c-cln);"></i> Ephemeral dust</span>
+            <span><i class="ln" style="background: var(--c-ldk);"></i> P2A spend</span>
+          </div>
+          <div class="chart" id="c-safety-curves"></div>
+          <p class="sub">Weekly, July 2024 to November 2026. Dashed lines: v28.0 (TRUC, 1p1c, P2A) and v29.0 (ephemeral dust). P2A spends leave out token-minting chains.</p>
+        </div>
+        <div>
+          <h3>What each rule paid the pools that adopted it</h3>
+          <div class="chart" id="c-fees"></div>
+          <p class="sub">Fees of each rule's transactions as a share of adopting pools' fee income, in the 90 days after half the hashrate adopted. For zero-fee parents, the child's fee.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>Fees are gross.</strong> Some users would have paid more in another form had a rule not existed, so these are the most a pool could gain from it.</div>
+    </section>
+
+    <!-- ===================================================================== 3. ANTPOOL'S GROUP -->
+    <section class="report-card" id="s3">
+      <h2><span class="num">3</span> Pools grouped with AntPool copied its fee floor, not its upgrades</h2>
+      <p>0xB10C groups eight pools with AntPool because their block templates look alike. All <strong>8</strong> adopted the fee floor within <strong>11 days</strong> of AntPool, yet <strong>7</strong> never adopted any of the four safety rules, though AntPool adopted TRUC on 4 June 2025 and the other three on 13 June 2025. Demand was there: had the six holdouts other than Luxor carried TRUC at the other pools' rate, <strong>1,835</strong> of their blocks would have. None did.</p>
+      <p>The token-minting chains that began on 2 July 2026 need both P2A relay and the new fee floor, so they give a second test: they appear in 79.1% of other pools' blocks and in none of the holdouts'. Braiins Pool, the eighth member, switched on TRUC, 1p1c, ephemeral dust, P2A spends and large OP_RETURN outputs within two days from 30 June 2026, which looks like one software upgrade.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>TRUC blocks the holdouts would have mined at other pools' rate</h3>
+          <div class="chart" id="c-holdouts"></div>
+          <p class="sub">Expected blocks carrying a TRUC transaction, from the other pools' rate over the same heights; observed in each pool: 0. Luxor's membership in the group is the least certain.</p>
+        </div>
+        <div>
+          <h3>Blocks carrying the token-minting chains</h3>
+          <div class="chart" id="c-tracer"></div>
+          <p class="sub">Share of each group's blocks from 2 July 2026 to 3 November 2026. The chains need both P2A relay and the 0.1 sat/vB floor.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>The grouping is 0xB10C's, drawn from template contents.</strong> We test it with what the pools mined; we cannot see their infrastructure.</div>
+    </section>
+
+    <!-- ===================================================================== 4. OP_RETURN -->
+    <section class="report-card" id="s4">
+      <h2><span class="num">4</span> On OP_RETURN, neither a setting nor money decided</h2>
+      <p>Before v30.0, a single large OP_RETURN output needed only a setting (<code>-datacarriersize</code>), and several in one transaction needed new code. If a setting let pools move first, the first form would lead. It did not: on v30.0's release day each had <strong>16.0%</strong> of hashrate, the share of F2Pool and MARA Pool. Both forms reached half the hashrate in May 2026, <strong>211 and 213 days</strong> after release, and 68% and 67% by the end. They paid adopters 0.075% and 0.024% of fee income, so money did not decide it either.</p>
+      <p>Use followed adoption. orangesurf's mempool report found no rise in nonstandard OP_RETURN use after v30.0, and our counts agree: a median of <strong>68</strong> such transactions a month from November 2025 to January 2026. After half the hashrate adopted, the median was <strong>8,466</strong> a month, and 26,122 in October 2026.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Share of hashrate mining each form, and of nodes relaying them</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> One output &gt; 83 B (setting)</span>
+            <span><i class="ln" style="background: var(--c-eclair);"></i> Several outputs (code)</span>
+            <span><i class="ln" style="background: var(--ink-mark);"></i> Nodes</span>
+          </div>
+          <div class="chart" id="c-opret-curves"></div>
+          <p class="sub">Weekly, July 2024 to November 2026. Nodes: reachable clearnet nodes whose release relays large outputs by default; Knots never does. Dashed line: v30.0.</p>
+        </div>
+        <div>
+          <h3>Transactions the old rules did not relay, by month</h3>
+          <div class="chart" id="c-opret-monthly"></div>
+          <p class="sub">One OP_RETURN output over 83 bytes, or several in one transaction, August 2023 to October 2026. Before v30.0, almost all were mined by F2Pool and MARA Pool.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>We fixed the setting test before running it, and it fails.</strong> That the two early movers already mined transactions the public network did not relay is an observation made after seeing the data, not a finding.</div>
+    </section>
+
+    <!-- ===================================================================== 5. NODES -->
+    <section class="report-card" id="s5">
+      <h2><span class="num">5</span> Most nodes moved last</h2>
+      <p>On <strong>5 of the 6</strong> rules with their own node defaults (the two OP_RETURN forms share one), half the hashrate mined a rule before half of reachable nodes relayed it by default. The gaps are long for the fee floor (<strong>411 days</strong>), large OP_RETURN outputs (180) and 1p1c packages (152), which Knots does not relay with zero-fee parents by default, and shorter for ephemeral dust (86) and TRUC (27). P2A spends are the exception: nodes passed half <strong>324 days</strong> before miners, because v28.0 relays them and most nodes ran it long before Foundry mined them.</p>
+      <p>Filtering by most nodes did not keep large OP_RETURN outputs out of blocks. When half the hashrate mined them, <strong>69%</strong> of reachable nodes did not relay them by default, and 14.2% ran Knots.</p>
+
+      <h3>Core's release, half the hashrate, half the nodes</h3>
+      <div class="legend" aria-hidden="true">
+        <span><i class="ring" style="border-radius: 2px; transform: rotate(45deg); border-color: var(--ink-mark);"></i> First Core release</span>
+        <span><i class="dot" style="background: var(--c-lnd);"></i> Half of hashrate mines it</span>
+        <span><i class="sw" style="background: var(--ink-mark);"></i> Half of nodes relay it</span>
+        <span><i class="sw" style="background: #fff; border: 2px solid var(--ink-mark); box-sizing: border-box;"></i> Half of nodes, some variants only</span>
+      </div>
+      <div class="chart" id="c-chain"></div>
+      <p class="sub">Reachable clearnet nodes from KIT's monitor. Open squares: the node date holds in only some of the 16 node variants (with and without large host groups, other denominators, smoothing). Right: days from miners to nodes.</p>
+
+      <div class="callout"><strong>One monitor, clearnet only.</strong> KIT reads new releases 2.0 points higher than two other crawlers once one host group is set aside, so node dates may run slightly early. That would shorten the gaps by which miners led.</div>
+    </section>
+
+    <!-- ===================================================================== TAKEAWAYS & MISREADINGS -->
+    <section class="report-card">
+      <h2><i class="fas fa-compass" style="color: var(--primary);"></i> Takeaways</h2>
+      <ul class="plain">
+        <li><strong>Count hashrate, not release dates.</strong> Zero-fee P2A exits could reach less than half the hashrate until 30 May 2026, 20 months after v28.0.</li>
+        <li><strong>Watch the few template builders (our reading).</strong> Foundry USA's switch dates moved the network's curves, and the pools grouped with AntPool never adopted the safety rules.</li>
+        <li><strong>Expect a setting to spread in weeks and new code in months.</strong> The fee floor reached most pools before its release; the code rules waited for pools to upgrade.</li>
+        <li><strong>Don't read node defaults as what gets mined.</strong> Pools mined sub-1 sat/vB transactions that no default relayed, and large OP_RETURN outputs that most nodes filtered.</li>
+      </ul>
+    </section>
+
+    <section class="report-card">
+      <h2><i class="fas fa-magnifying-glass" style="color: var(--primary);"></i> Common misreadings</h2>
+      <ul class="dodont">
+        <li><span class="no">"Pools moved first because sub-1 sat/vB transactions were lucrative."</span><span class="yes">They paid 3.1% of adopters' fee income and 0.03% of revenue with the subsidy. The change cost nothing to switch on.</span></li>
+        <li><span class="no">"Few TRUC transactions before June 2025 means pools refused them."</span><span class="yes">Demand was scarce: at most 0.17% of blocks carried one in any month. We compare each pool with the others over the same blocks.</span></li>
+        <li><span class="no">"Core v28.0 made Lightning's zero-fee exits work in October 2024."</span><span class="yes">It made them standard for nodes that ran it. Half the hashrate mined P2A anchor spends only on 30 May 2026.</span></li>
+        <li><span class="no">"Nodes that filter OP_RETURN kept large outputs out of blocks."</span><span class="yes">69% of nodes did not relay them when half the hashrate mined them; pools mined them anyway.</span></li>
+        <li><span class="no">"The setting test failed, so settings don't matter."</span><span class="yes">The fee floor was a setting and moved first. The test asked whether a setting alone lets pools lead; on OP_RETURN it did not.</span></li>
+      </ul>
+    </section>
+
+    <!-- ===================================================================== METHOD, LIMITS -->
+    <section class="report-card">
+      <h2><i class="fas fa-flask" style="color: var(--primary);"></i> How we measured it</h2>
+      <ul class="plain">
+        <li><strong>Blocks:</strong> 124,395 blocks from 29 June 2024 to block 974,394 (3 November 2026), from our own Bitcoin Core node; for OP_RETURN, from 24 July 2023.</li>
+        <li><strong>Pools:</strong> the public <code>mining-pools-data</code> attribution (commit 59dc205) names 99.94% of blocks; the curves use the 22 pools with at least 100 blocks.</li>
+        <li><strong>Adoption:</strong> a pool adopts a rule when its blocks carry it at least half as often as other pools' blocks over the same heights. We fixed this rule before running it and vary it across 54 settings. It finds the same first blocks as 0xB10C for every pool he lists (8 of 8 and 7 of 7) and dates Taproot adoption to its activation day.</li>
+        <li><strong>Nodes:</strong> daily snapshots of KIT's Bitcoin monitor; whether a release relays a rule by default comes from the source code of Core and of Knots.</li>
+        <li><strong>Fees:</strong> the fees of each rule's transactions, as a share of adopting pools' fee income in the 90 days after half the hashrate adopted.</li>
+      </ul>
+      <h3>What this doesn't show</h3>
+      <ul class="plain">
+        <li>Which transactions a pool refused, or took privately rather than from the peer-to-peer network.</li>
+        <li>Full replace-by-fee in blocks; we measure only its node side.</li>
+        <li>Who built the template inside a pool: OCEAN's miners can build their own with DATUM.</li>
+      </ul>
+      <p>Code, the per-pool adoption dates and the aggregate data behind every figure are in the
+        <a href="https://github.com/bitcoindatalabs/mempool-policy-adoption">paper's repository</a>.</p>
+    </section>
+
+    <section class="report-card">
+      <h2><i class="fas fa-quote-right" style="color: var(--primary);"></i> The paper</h2>
+      <p>Saurabh Kumar. <em>Who Sets Bitcoin's Mempool Policy? Evidence from Blocks and Node Snapshots, 2024–2026.</em>
+        arXiv:2611.39760, 2026. <a href="https://arxiv.org/abs/2611.39760">Abstract</a> ·
+        <a href="https://arxiv.org/html/2611.39760">HTML</a> · <a href="https://github.com/bitcoindatalabs/mempool-policy-adoption">Code and data</a></p>
+      <details class="tableview"><summary>BibTeX</summary>
+        <pre class="cite">@misc{kumar2026mempoolpolicy,
+  title  = {Who Sets Bitcoin's Mempool Policy? Evidence from Blocks and Node Snapshots, 2024--2026},
+  author = {Saurabh Kumar},
+  year   = {2026},
+  eprint = {2611.39760},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  doi    = {10.48550/arXiv.2611.39760},
+  url    = {https://arxiv.org/abs/2611.39760}
+}</pre>
+      </details>
+      <p style="margin-top: 14px;">Related: <a href="../2026-11-lightning-force-closes/index.html">What does it cost to force-close a Lightning channel?</a> · <a href="../2026-11-who-patches-lightning/index.html">Who patches the Lightning Network?</a> · <a href="../2026-11-client-diversity-explained/index.html">Does client diversity protect the Lightning Network?</a></p>
+      <p class="sub">We report aggregates only; the pools we name are named in the paper. Writing about this? Contact <a href="mailto:sorukumar@bitcoindatalabs.org">sorukumar@bitcoindatalabs.org</a>.</p>
+    </section>
+  </main>
+
+  <footer class="bdl-global-footer">
+    <div class="bdl-footer-inner">
+      <div class="bdl-footer-copyright">
+        <p style="margin: 0;">© <span id="footer-year">2026</span> <a href="https://bitcoindatalabs.org" target="_blank">Bitcoin Data Labs</a>. All rights reserved.</p>
+      </div>
+      <div class="bdl-footer-socials">
+        <a href="https://github.com/bitcoindatalabs/Bitcoin-Data-Labs" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+        <a href="https://x.com/sorukumar" target="_blank" title="X / Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="https://www.linkedin.com/company/bitcoin-data-labs" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../shared/js/explainer-charts.js"></script>
+  <script>
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    (async () => {
+      const C = BDLCharts;
+      const blue = C.css('--c-lnd'), terra = C.css('--c-cln'), teal = C.css('--c-eclair'), purple = C.css('--c-ldk'),
+            mark = C.css('--ink-mark'), mid = C.css('--ink-mid');
+      const fmtInt = (v) => Number(v).toLocaleString('en-US');
+      const pct = (v) => `${v.toFixed(1)}%`;
+
+      let D;
+      try {
+        D = await (await fetch('data/processed/paper05.json')).json();
+      } catch (err) {
+        document.querySelectorAll('.chart').forEach((el) => {
+          el.innerHTML = '<p class="sub">Could not load <code>data/processed/paper05.json</code>. Serve this folder over HTTP rather than opening it directly from disk.</p>';
+        });
+        return;
+      }
+      const R = D.releases;
+      const series = (values, from) => D.weeks.map((t, i) => ({ t, y: values[i] })).filter((p) => !from || p.t >= from);
+
+      // 1a. Fee floor: hashrate against nodes
+      C.lines(document.getElementById('c-sub1-curve'), {
+        aria: 'Share of hashrate mining sub-1 sat/vB transactions and share of reachable nodes relaying them by default, weekly, 2025 to 2026',
+        yMin: 0, yMax: 100, yFmt: (v) => v + '%', valueFmt: pct, height: 210,
+        vlines: [{ t: R['v29.1'], label: 'v29.1' }],
+        series: [
+          { name: 'Hashrate', color: blue, endLabel: 'Hashrate', points: series(D.sub1_curve.hash, '2025-01-01') },
+          { name: 'Reachable nodes', color: mark, endLabel: 'Nodes', points: series(D.sub1_curve.node, '2025-01-01') },
+        ],
+      });
+
+      // 1b. Fee floor: when each large pool adopted
+      C.timeline(document.getElementById('c-sub1-pools'), {
+        aria: 'Date each pool with at least 1,000 blocks adopted the sub-1 sat/vB floor, against the v29.1 release',
+        min: '2025-05-01', max: '2026-06-15',
+        vlines: [{ t: R['v29.1'], label: 'v29.1' }],
+        kinds: { adopt: { name: 'Adopted', shape: 'circle', color: blue } },
+        valueHeader: 'Days from v29.1',
+        rows: D.sub1_pools.map((p) => ({
+          label: p.pool,
+          points: p.adopted ? [{ t: p.adopted, kind: 'adopt' }] : [],
+          valueText: p.adopted ? (p.days < 0 ? `${-p.days} d before` : `${p.days} d after`) : 'never',
+          note: `${fmtInt(p.blocks)} blocks in the window`,
+        })),
+      });
+
+      // 2a. Safety rules: hashrate curves
+      const names = { R1_TRUC_V3: 'TRUC', R10_ZERO_FEE_PARENT_1P1C: '1p1c', R4_EPHEMERAL_DUST: 'Ephemeral dust', R3_P2A_SPEND: 'P2A spend' };
+      const cols = { R1_TRUC_V3: blue, R10_ZERO_FEE_PARENT_1P1C: teal, R4_EPHEMERAL_DUST: terra, R3_P2A_SPEND: purple };
+      C.lines(document.getElementById('c-safety-curves'), {
+        aria: 'Share of hashrate that had adopted TRUC, 1p1c package relay, ephemeral dust and P2A spends, weekly, July 2024 to November 2026',
+        yMin: 0, yMax: 100, yFmt: (v) => v + '%', valueFmt: pct, height: 210,
+        vlines: [{ t: R['v28.0'], label: 'v28.0' }, { t: R['v29.0'], label: 'v29.0' }],
+        series: Object.keys(names).map((k) => ({ name: names[k], color: cols[k], endLabel: names[k], width: 1.8, points: series(D.safety_curves[k]) })),
+      });
+
+      // 2b. Fees paid per rule
+      C.hbars(document.getElementById('c-fees'), {
+        aria: 'Fees of each rule\'s transactions as a share of adopting pools\' fee income in the 90 days after half the hashrate adopted',
+        max: 3.5,
+        tickFmt: (v) => v + '%',
+        rows: D.fees.map((f) => ({
+          label: f.label,
+          value: f.pct,
+          color: f.id === 'R5_SUB_1_SAT_VB' ? blue : mid,
+          strong: f.id === 'R5_SUB_1_SAT_VB',
+          valueText: f.text,
+          note: `${fmtInt(f.sat_per_block)} sat per block`,
+        })),
+        tableHeaders: ['Rule', 'Share of adopters\' fee income'],
+      });
+
+      // 3a. AntPool's group: expected TRUC blocks, none observed
+      C.hbars(document.getElementById('c-holdouts'), {
+        aria: 'Blocks the pools grouped with AntPool that never adopted the safety rules would have mined with a TRUC transaction at the other pools\' rate; none observed',
+        tickFmt: (v) => fmtInt(v),
+        rows: D.holdouts.map((h) => ({
+          label: h.luxor ? `${h.pool} (least certain)` : h.pool,
+          value: h.exp,
+          color: h.luxor ? mid : terra,
+          valueText: `0 of ${fmtInt(h.exp)}`,
+          note: `${fmtInt(h.blocks)} blocks; adopted the fee floor ${h.fee_lag < 0 ? -h.fee_lag + ' days before' : h.fee_lag + ' days after'} AntPool`,
+        })),
+        tableHeaders: ['Pool', 'TRUC blocks observed of expected'],
+      });
+
+      // 3b. Token-minting tracer
+      C.hbars(document.getElementById('c-tracer'), {
+        aria: 'Share of blocks carrying the token-minting chains from 2 July 2026, by group',
+        max: 100,
+        tickFmt: (v) => v + '%',
+        rows: D.tracer.map((t, i) => ({
+          label: t.label,
+          value: t.pct,
+          color: [mid, blue, teal, terra][i],
+          valueText: pct(t.pct),
+        })),
+        tableHeaders: ['Group', 'Blocks carrying the chains'],
+      });
+
+      // 4a. OP_RETURN: both forms and nodes
+      C.lines(document.getElementById('c-opret-curves'), {
+        aria: 'Share of hashrate mining a single large OP_RETURN output and several OP_RETURN outputs, and share of reachable nodes relaying large outputs by default, weekly',
+        yMin: 0, yMax: 100, yFmt: (v) => v + '%', valueFmt: pct, height: 210,
+        vlines: [{ t: R['v30.0'], label: 'v30.0' }],
+        series: [
+          { name: 'One output > 83 B', color: blue, endLabel: 'One > 83 B', points: series(D.opreturn_curves.one) },
+          { name: 'Several outputs', color: teal, endLabel: 'Several', points: series(D.opreturn_curves.many) },
+          { name: 'Nodes relaying', color: mark, endLabel: 'Nodes', points: series(D.opreturn_curves.node) },
+        ],
+      });
+
+      // 4b. OP_RETURN: monthly use
+      C.lines(document.getElementById('c-opret-monthly'), {
+        aria: 'Transactions with an OP_RETURN output over 83 bytes or several OP_RETURN outputs, by month, August 2023 to October 2026',
+        yMin: 0, yMax: 30000, yFmt: (v) => (v >= 1000 ? v / 1000 + 'k' : v), valueFmt: (v) => fmtInt(v), height: 210,
+        tipDate: (t) => { const d = new Date(t); return d.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }); },
+        vlines: [{ t: R['v30.0'], label: 'v30.0' }, { t: D.opreturn_t50, label: 'half the hashrate' }],
+        series: [{ name: 'Transactions', color: blue, endLabel: '', points: D.opreturn_monthly.map((p) => ({ t: p.t, y: p.txs })) }],
+      });
+
+      // 5. Core release, half the hashrate, half the nodes
+      C.timeline(document.getElementById('c-chain'), {
+        aria: 'For each rule: Core\'s first release, the day half the hashrate mined it, and the day half of reachable nodes relayed it by default',
+        min: '2024-08-01', max: '2026-12-01',
+        order: ['release', 'hash', 'node', 'nodeFrag'],
+        kinds: {
+          release: { name: 'First Core release', shape: 'diamond', color: mark, hollow: true },
+          hash: { name: 'Half of hashrate mines it', shape: 'circle', color: blue },
+          node: { name: 'Half of nodes relay it', shape: 'square', color: mark },
+          nodeFrag: { name: 'Half of nodes (some variants only)', shape: 'square', color: mark, hollow: true },
+        },
+        valueHeader: 'Nodes after miners',
+        rows: D.chain.map((c) => ({
+          label: c.label,
+          strong: c.id === 'R5_SUB_1_SAT_VB',
+          points: [{ t: c.release, kind: 'release' }, { t: c.hash_t50, kind: 'hash' }, { t: c.node_t50, kind: c.node_fragile ? 'nodeFrag' : 'node' }],
+          valueText: c.node_minus_hash > 0 ? `+${c.node_minus_hash} d` : `−${-c.node_minus_hash} d`,
+          note: `First release ${c.release_tag}; ${c.end_pct}% of hashrate at the end of the window`,
+        })),
+      });
+    })();
+  </script>
+</body>
+</html>

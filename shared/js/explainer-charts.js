@@ -382,6 +382,22 @@
         el('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v), stroke: css('--grid'), 'stroke-width': 1 }, gy);
         text(gy, x0 - 6, sy(v) + 4, (o.yFmt || ((x) => x))(v), '', { 'text-anchor': 'end' });
       });
+      // optional event lines (e.g. software releases): vlines: [{t, label}]. A label that would overlap the
+      // previous one drops a line.
+      const placed = [];
+      (o.vlines || []).forEach((v) => {
+        const t = parseDay(v.t);
+        if (t < tMin || t > tMax) return;
+        const x = sx(t);
+        el('line', { x1: x, x2: x, y1: y0, y2: y1, stroke: css('--ink-mark-light'), 'stroke-width': 1, 'stroke-dasharray': '4 3' }, svg);
+        const lw = textW(v.label, 11);
+        const right = x + 5 + lw < x1;
+        const a = right ? x + 5 : x - 5 - lw, b = a + lw;
+        let row = 0;
+        while (placed.some((p) => p.row === row && a < p.b + 6 && b > p.a - 6)) row += 1;
+        placed.push({ a, b, row });
+        text(svg, right ? x + 5 : x - 5, y0 + 11 + row * 13, v.label, 'annot', right ? null : { 'text-anchor': 'end' });
+      });
       const gx = el('g', { class: 'tick' }, svg);
       const startYear = new Date(tMin).getUTCFullYear();
       const endYear = new Date(tMax).getUTCFullYear();
@@ -620,5 +636,77 @@
     }
   }
 
-  window.BDLCharts = { hbars, groupedH, dumbbell, strip, lines, columns, forest, stack100, tableView, fmtDay, parseDay, css };
+  /* ---------- timeline: several dated markers per row on one calendar axis ----------
+     rows: [{label, strong, points:[{t, kind}], valueText, note}] ;
+     kinds: {key: {name, shape: 'diamond'|'circle'|'square', color, hollow}} ; order: [kind keys, for the table] ;
+     min, max: ISO days ; vlines: [{t, label}] ; valueHeader: table header for valueText */
+  function timeline(container, o) {
+    const tMin = parseDay(o.min), tMax = parseDay(o.max);
+    const order = o.order || Object.keys(o.kinds);
+    mount(container, (w) => {
+      const maxLab = Math.max(...o.rows.map((r) => textW(r.label, 12, r.strong ? 600 : 400)));
+      const stacked = maxLab + 16 > w * 0.36;
+      const rowH = stacked ? 46 : (o.rowH || 34);
+      const valW = Math.max(0, ...o.rows.map((r) => (r.valueText ? textW(r.valueText, 12, 600) + 14 : 0)));
+      const top = (o.vlines || []).length ? 18 : 4;
+      const x0 = stacked ? 8 : maxLab + 16, x1 = w - valW - 8;
+      const sx = (t) => x0 + ((t - tMin) / (tMax - tMin)) * (x1 - x0);
+      const yEnd = top + o.rows.length * rowH;
+      const svg = root(container, w, yEnd + 26, o.aria);
+      const gx = el('g', { class: 'tick' }, svg);
+      const y0yr = new Date(tMin).getUTCFullYear(), y1yr = new Date(tMax).getUTCFullYear();
+      const pxPerYear = (x1 - x0) / Math.max(1, (tMax - tMin) / (365.25 * dayMs));
+      for (let yr = y0yr; yr <= y1yr; yr++) {
+        [0, 6].forEach((mo) => {
+          if (mo === 6 && pxPerYear < 120) return;
+          const t = Date.UTC(yr, mo, 1);
+          if (t < tMin || t > tMax) return;
+          el('line', { x1: sx(t), x2: sx(t), y1: top, y2: yEnd, stroke: css('--grid'), 'stroke-width': 1 }, gx);
+          text(gx, sx(t), yEnd + 16, mo === 0 ? String(yr) : 'Jul', '', { 'text-anchor': 'middle' });
+        });
+      }
+      (o.vlines || []).forEach((v) => {
+        const x = sx(parseDay(v.t));
+        el('line', { x1: x, x2: x, y1: top - 4, y2: yEnd, stroke: css('--ink-mid'), 'stroke-width': 1, 'stroke-dasharray': '4 3' }, svg);
+        text(svg, x, top - 7, v.label, 'annot', { 'text-anchor': 'middle' });
+      });
+      const mark = (g, kind, x, cy) => {
+        const k = o.kinds[kind], fill = k.hollow ? '#fff' : k.color, stroke = k.hollow ? k.color : '#fff';
+        if (k.shape === 'diamond') {
+          el('path', { d: `M${x},${cy - 7}l7,7l-7,7l-7,-7z`, fill, stroke, 'stroke-width': 2, class: 'mark' }, g);
+        } else if (k.shape === 'square') {
+          el('rect', { x: x - 5.5, y: cy - 5.5, width: 11, height: 11, rx: 2, fill, stroke, 'stroke-width': 2, class: 'mark' }, g);
+        } else {
+          el('circle', { cx: x, cy, r: 6, fill, stroke, 'stroke-width': 2, class: 'mark' }, g);
+        }
+      };
+      o.rows.forEach((r, i) => {
+        const g = el('g', { class: 'row' }, svg);
+        const cy = stacked ? top + i * rowH + 31 : top + i * rowH + rowH / 2;
+        text(g, 0, stacked ? top + i * rowH + 13 : cy + 4, r.label, r.strong ? 'lbl-strong' : 'lbl');
+        const ts = r.points.map((p) => parseDay(p.t));
+        if (ts.length > 1) {
+          el('line', { x1: sx(Math.min(...ts)), x2: sx(Math.max(...ts)), y1: cy, y2: cy, stroke: css('--ink-mark-light'), 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+        }
+        r.points.slice().sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).forEach((p) => mark(g, p.kind, sx(parseDay(p.t)), cy));
+        if (r.valueText) text(g, x1 + 14, cy + 4, r.valueText, 'val');
+        const hit = el('rect', { x: 0, y: top + i * rowH, width: w, height: rowH, class: 'hit' }, g);
+        hover(hit, () => ({
+          title: r.label,
+          rows: r.points.slice().sort((a, b) => parseDay(a.t) - parseDay(b.t))
+            .map((p) => ({ value: fmtDay(parseDay(p.t)), label: o.kinds[p.kind].name, color: o.kinds[p.kind].color })),
+          note: r.note,
+        }), `${r.label}: ` + r.points.map((p) => `${o.kinds[p.kind].name} ${fmtDay(parseDay(p.t))}`).join(', ') + (r.valueText ? `; ${r.valueText}` : ''));
+      });
+    });
+    if (o.table !== false) {
+      const names = order.map((k) => o.kinds[k].name);
+      tableView(o.tableHost || container, [''].concat(names, o.valueHeader ? [o.valueHeader] : []), o.rows.map((r) => {
+        const cell = (k) => { const ps = r.points.filter((p) => p.kind === k); return ps.length ? ps.map((p) => fmtDay(parseDay(p.t))).join(', ') : '—'; };
+        return [r.label].concat(order.map(cell), o.valueHeader ? [r.valueText || ''] : []);
+      }));
+    }
+  }
+
+  window.BDLCharts = { hbars, groupedH, dumbbell, strip, lines, columns, forest, stack100, timeline, tableView, fmtDay, parseDay, css };
 })();
