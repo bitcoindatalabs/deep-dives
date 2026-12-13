@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When Do Bitcoin Holders Rotate Their Keys? | Bitcoin Data Labs</title>
+  <meta name="description" content="A short guide to our paper on how Bitcoin holders moved their coins after wallet key-generation flaws were disclosed, 2013–2026. Holders moved within days when coins were being stolen, and not detectably otherwise; the attackers were faster, and vaults that need more signers moved later.">
+
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/css/style.css">
+  <link rel="stylesheet" href="../../shared/css/explainer.css">
+</head>
+<body class="has-fixed-header">
+
+  <div class="top-bar app-header-main">
+    <div class="bdl-header-container">
+      <div class="logos-container">
+        <div class="app-logo">
+          <a href="../../index.html" class="app-name">deep-dives</a>
+        </div>
+        <div class="divider"></div>
+        <div class="parent-logo">
+          <a href="https://bitcoindatalabs.org/">
+            <img src="../../logo.svg" alt="Bitcoin Data Labs" class="parent-logo-img" onerror="this.onerror=null; this.src='https://bitcoindatalabs.org/logo.svg';">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <a href="../../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Deep Dives Hub</a>
+
+    <header class="ex-hero">
+      <div class="ex-meta">
+        <span class="dive-badge badge-onchain">On-chain</span>
+        <span class="dive-badge badge-security">Security</span>
+        <span class="mono">Research paper · arXiv:XXXX.XXXXX · data to 30 Nov 2026</span>
+      </div>
+      <h1 class="ex-title">When do Bitcoin holders rotate their keys?</h1>
+      <p class="ex-dek">A short guide to our paper on how holders moved their coins after wallet key-generation flaws were disclosed, from Android in 2013 to Coldcard in 2026, and the data behind it.</p>
+      <ul class="ex-links">
+        <li><a href="https://arxiv.org/abs/XXXX.XXXXX"><i class="fas fa-file-lines"></i> The paper (arXiv)</a></li>
+        <li><a href="https://github.com/bitcoindatalabs/cold-storage-key-rotation"><i class="fab fa-github"></i> Code and data</a></li>
+        <li><a href="../2026-11-who-patches-lightning/index.html"><i class="fas fa-arrow-right"></i> Who patches Lightning?</a></li>
+      </ul>
+    </header>
+
+    <section class="answer" aria-labelledby="summary-h">
+      <p class="lbl" id="summary-h">Summary in plain words</p>
+      <p><strong>A software fix does not protect keys already made: holders must move the coins. They moved within days when coins were being stolen, and not detectably otherwise.</strong></p>
+      <ul class="summary">
+        <li><a href="#s1" class="n">1</a><span><strong>Theft moved holders, in 2013 and in 2026.</strong> In Week 1, spends of exposed keys rose 3.177-fold after the Android alert and 4.349-fold after the Coldcard drain, against matched controls.</span></li>
+        <li><a href="#s2" class="n">2</a><span><strong>The attackers were faster.</strong> They took 75.9% of what they swept on day 0. By then holders had moved 0.7% of their excess BTC; half took until day 3.</span></li>
+        <li><a href="#s3" class="n">3</a><span><strong>Vaults that need more signers moved later, and none was drained.</strong> Half the excess transactions came by day 3 for single-key outputs, day 5 for 2-of-3, day 6 for 3-of-5.</span></li>
+        <li><a href="#s4" class="n">4</a><span><strong>Holders swept whole outputs, and some moved coins the flaw could not reach.</strong> Single-key coins made before the flawed firmware moved 9,174.86 BTC in excess.</span></li>
+        <li><a href="#s5" class="n">5</a><span><strong>Without theft, no movement we could detect.</strong> Randstorm moved nothing above a floor of 56% of baseline; of 17 tests on 2023 disclosures, one survives correction.</span></li>
+      </ul>
+    </section>
+
+    <!-- ===================================================================== 1. THEFT MOVED HOLDERS -->
+    <section class="report-card" id="s1">
+      <h2><span class="num">1</span> Theft moved holders, in 2013 and in 2026</h2>
+      <p>We count daily spends of dormant outputs (unspent for at least 30 or 365 days) of the script type and creation window a flaw exposed, against a control the flaw could not reach. The measure is the Week-1 rise (days 0 to 6) relative to the control's, adjusted for fees: 3.177 means exposed spends rose 3.177 times as much as the control's.</p>
+      <p>In August 2013 a flaw in Android's random-number generator let anyone compute keys from signatures, and coins were stolen before an alert told users to move them. Single-output spends of Android-era P2PKH outputs rose from <strong>310.39</strong> a day to <strong>1,179</strong> in Week 1, peaking on day 2, the day after Bitcoin Wallet's version with automatic key rotation was tagged. Against two-output spends of the same era and age the rise is <strong>3.177-fold</strong> (95% CI 2.096 to 4.486). In July 2026 attackers swept 4,925 addresses made by Coldcard devices whose firmware had used a weak generator since 2021. Spends of P2WPKH outputs from that era rose from 2,271.45 to <strong>13,699</strong> a day, <strong>4.349-fold</strong> against pre-2021 P2PKH (CI 2.969 to 7.212).</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Android 2013</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> Exposed: single-output spends</span>
+            <span><i class="ln" style="background: var(--ink-mid);"></i> Control: two-output spends</span>
+          </div>
+          <div class="chart" id="c-android"></div>
+          <p class="sub">Android-era P2PKH outputs at least 30 days dormant, daily spends over their own mean of days −28 to −1. Day 0: 11 August 2013. Shaded: Week 1; dashed: baseline.</p>
+        </div>
+        <div>
+          <h3>Coldcard 2026</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> Exposed: P2WPKH since March 2021</span>
+            <span><i class="ln" style="background: var(--ink-mid);"></i> Control: pre-2021 P2PKH</span>
+          </div>
+          <div class="chart" id="c-coldcard"></div>
+          <p class="sub">Outputs at least 365 days dormant, daily spends over their own mean of days −29 to −1. Day 0: 30 July 2026. Shaded: Week 1; dashed: baseline.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>These are outputs of the exposed kind, not Coldcard or Android owners.</strong> The ledger shows script types and creation blocks, not devices, so anyone holding such outputs who chose to move is counted. The control, the timing and 268 quiet dates in 2013 and 156 in 2026, none with an estimate as extreme, make a coincidence unlikely.</div>
+    </section>
+
+    <!-- ===================================================================== 2. ATTACKERS WERE FASTER -->
+    <section class="report-card" id="s2">
+      <h2><span class="num">2</span> The attackers were faster</h2>
+      <p>The attackers had taken <strong>75.9%</strong> of what they swept by the end of day 0, and <strong>96.8%</strong> by the end of day 1, the day of the vendor's firmware hotfix. Holders of exposed single-key outputs had moved <strong>0.7%</strong> of their excess BTC by the end of day 0 and 28.7% by the end of day 1. The excess, what moved above the series' own baseline rate over 30 days, was <strong>114,003.48 BTC</strong>; half of it moved by <strong>day 3</strong> and 90% by day 20.</p>
+
+      <h3>Share moved, day by day</h3>
+      <div class="legend" aria-hidden="true">
+        <span><i class="ln" style="background: var(--c-cln);"></i> Attackers: share of the 1,432.17 BTC they swept</span>
+        <span><i class="ln" style="background: var(--c-lnd);"></i> Holders: share of the 114,003.48 BTC excess</span>
+      </div>
+      <div class="chart" id="c-race"></div>
+      <p class="sub">Coldcard 2026, running totals by the end of each day. Attackers: sweeps from the listed addresses; the list's window opens two days before the drain, so day 0 includes a few earlier sweeps. Holders: exposed P2WPKH outputs at least 365 days dormant. Day 0: 30 July 2026.</p>
+
+      <div class="callout"><strong>Each line is a share of its own total.</strong> The chart compares timing, not amounts, and the holders' excess counts every single-key output of the exposed era that moved, made by a Coldcard or not.</div>
+    </section>
+
+    <!-- ===================================================================== 3. QUORUM -->
+    <section class="report-card" id="s3">
+      <h2><span class="num">3</span> Vaults that need more signers moved later, and none was drained</h2>
+      <p>No multisignature output was drained in 2026; every drained output was single-key. Counting transactions, exposed single-key outputs reached half of their 30-day excess by <strong>day 3</strong>, 2-of-3 P2WSH vaults by <strong>day 5</strong>, 3-of-5 vaults by <strong>day 6</strong> and the few vaults of six or more keys by <strong>day 16</strong>. Both 2-of-3 and 3-of-5 vaults rose clearly in Week 1, so their later dates are a delay, not an absence.</p>
+      <p>Script type moved timing as much as quorum did: 2-of-3 vaults in P2SH reached half on day 10, those in P2WSH on day 5. Vaults of six or more keys are thin: 61 Week-1 spends, and their rise does not separate from quiet dates (placebo p 0.12).</p>
+
+      <h3>Share of each group's 30-day excess, counting transactions</h3>
+      <div class="legend" aria-hidden="true">
+        <span><i class="ln" style="background: var(--c-lnd);"></i> Single-key</span>
+        <span><i class="ln" style="background: var(--c-eclair);"></i> 2-of-3</span>
+        <span><i class="ln" style="background: var(--c-ldk);"></i> 3-of-5</span>
+        <span><i class="ln" style="background: var(--ink-mark);"></i> 6 or more keys</span>
+      </div>
+      <div class="chart" id="c-quorum"></div>
+      <p class="sub">Coldcard 2026, running share by the end of each day. Single-key: P2WPKH from the flawed firmware's era. Vaults: P2WSH of any creation date, by the quorum in their script, Lightning closes removed. Day 0: 30 July 2026.</p>
+
+      <div class="callout"><strong>The ledger cannot say why vaults waited.</strong> A signing ceremony needs several people, and one weak key cannot spend from a vault that needs several, so vault holders also had less reason to hurry. Both fit. The one-day step from 2-of-3 to 3-of-5 is within the measure's resolution.</div>
+    </section>
+
+    <!-- ===================================================================== 4. WHO MOVED, INTO WHAT -->
+    <section class="report-card" id="s4">
+      <h2><span class="num">4</span> Holders swept whole outputs, and some moved coins the flaw could not reach</h2>
+      <p>Exposed outputs moved the way rotations look: as sweeps. In Week 1 the share of dormant spends with a single output rose from <strong>36.73%</strong> to <strong>60.08%</strong> for exposed single-key outputs and from 16.83% to 66.78% for P2WSH vaults, while the P2PKH control barely moved. The share of exposed single-key spends whose largest output was P2WSH rose from <strong>2.67%</strong> to <strong>5.74%</strong>: mostly, not certainly, moves into multisignature vaults, since a P2WSH script stays hidden until spent.</p>
+      <p>Some movement looks precautionary. P2WPKH outputs created before the flawed firmware shipped, which the flaw could not have produced, moved <strong>9,174.86 BTC</strong> in excess within 30 days, half by day 2. That is under a tenth of the exposed excess, and spread out: the ten largest transactions carry 17.2% of it. Holders unsure of a seed's era or firmware could not rule exposure out.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Spends with a single output</h3>
+          <div class="chart" id="c-oneout"></div>
+          <p class="sub">Coldcard 2026, share of dormant spends with one output: baseline (open) against Week 1 (filled). P2WSH excludes Lightning closes.</p>
+        </div>
+        <div>
+          <h3>Spends whose largest output is P2WSH</h3>
+          <div class="chart" id="c-top2wsh"></div>
+          <p class="sub">Same series and periods, counting transactions. Vault spends moved the other way.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>A single output is not proof of self-custody.</strong> A deposit to an exchange looks the same on-chain as a sweep to a new cold key. These shares show full-balance moves out of exposed scripts, not where the coins ended up.</div>
+    </section>
+
+    <!-- ===================================================================== 5. NO THEFT, NO DETECTABLE MOVE -->
+    <section class="report-card" id="s5">
+      <h2><span class="num">5</span> Without theft, no movement we could detect</h2>
+      <p>Randstorm, disclosed in 2023, is a weakness in browser wallets created from 2011 to 2015 that no fix can reach for keys already made, and no theft is known. Dormant P2PKH outputs from those years were spent 123.05 times a day before the disclosure; the Week-1 estimate is <strong>0.872</strong> (CI 0.692 to 1.193, placebo p 0.35). Only an excess above 68.9 transactions a day, <strong>56%</strong> of the baseline, could have been seen, so a smaller response remains possible.</p>
+      <p>The other 2023 disclosures were narrow, already patched or about trust. Of the <strong>17</strong> Week-1 tests, <strong>one</strong> survives Holm correction for multiple tests: Ledger Recover's single-key to P2WSH upgrades (1.605-fold, Holm p 0.014). It is small and concentrated: ten receiving scripts carry 48.6% of its excess, without them the estimate is 1.382, and its placebo p is 0.045.</p>
+
+      <h3>Each event's Week-1 estimate against quiet dates of the same year</h3>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot" style="background: var(--c-lnd);"></i> Event, single-key series</span>
+        <span><i class="dot" style="background: var(--c-eclair);"></i> Event, P2WSH series</span>
+        <span><i class="dot" style="background: var(--ink-mark-light);"></i> Quiet date</span>
+      </div>
+      <div class="chart" id="c-placebo"></div>
+      <p class="sub">Fee-adjusted Week-1 estimate against each series' control, at the real event and at quiet dates: 268 in 2013, 112 in 2023, 156 in 2026. The four 2023 single-key events share one set of quiet dates. Randstorm, tested later, is in the text above.</p>
+
+      <div class="callout"><strong>A null here is a bound, not proof that nobody moved.</strong> Each test could see only a rise above its detection floor: 56% of baseline for Randstorm, 18.1% for the direct Trust Wallet test.</div>
+    </section>
+
+    <!-- ===================================================================== TAKEAWAYS & MISREADINGS -->
+    <section class="report-card">
+      <h2><i class="fas fa-compass" style="color: var(--primary);"></i> Takeaways</h2>
+      <ul class="plain">
+        <li><strong>Don't let one device's key spend the savings.</strong> No multisignature output was drained in 2026: a vault with one weak key lost nothing and gave its holders days.</li>
+        <li><strong>Ship the sweep with the fix (our reading).</strong> The fastest defense measured was Android wallets sweeping their users' keys on update in 2013. Offline signers have no auto-update channel, so guided sweeps in companion desktop and mobile apps are the closest lever.</li>
+        <li><strong>Tell holders which coins are exposed (our reading).</strong> An advisory leaves holders guessing. Wallet checks of a seed's creation era and firmware history could spare moves like the 9,174.86 BTC of unaffected coins that moved after the drain.</li>
+        <li><strong>Plan for day 0.</strong> Attackers took 75.9% of what they swept on the first day, while holders had moved 0.7% of their excess, so preventing weak keys matters more than the speed of the response.</li>
+      </ul>
+    </section>
+
+    <section class="report-card">
+      <h2><i class="fas fa-magnifying-glass" style="color: var(--primary);"></i> Common misreadings</h2>
+      <ul class="dodont">
+        <li><span class="no">"Coldcard owners moved 114,003 BTC."</span><span class="yes">It is the 30-day excess of single-key outputs from the flawed firmware's era, moved by anyone holding them. The ledger has no device labels.</span></li>
+        <li><span class="no">"4.349 times as many holders moved."</span><span class="yes">Daily spending transactions of exposed outputs rose 4.349 times as much as the control's in Week 1, after fees. It counts transactions, not people.</span></li>
+        <li><span class="no">"1.57% of Coldcard holders rotated."</span><span class="yes">An extra 1.57% of the 32,488,752 exposed single-key outputs left by day 30. That is a share of outputs, mixing affected and unaffected keys, not of holders.</span></li>
+        <li><span class="no">"Nobody moved after Randstorm."</span><span class="yes">Only a rise above 56% of the baseline could have been seen. A smaller or slower response remains possible.</span></li>
+        <li><span class="no">"Multisig signing ceremonies take days."</span><span class="yes">Vaults moved later, but no vault was drained, so their holders had less reason to hurry. The ledger cannot separate coordination from urgency.</span></li>
+      </ul>
+    </section>
+
+    <!-- ===================================================================== METHOD, LIMITS -->
+    <section class="report-card">
+      <h2><i class="fas fa-flask" style="color: var(--primary);"></i> How we measured it</h2>
+      <ul class="plain">
+        <li><strong>Ledger:</strong> our linked copy of the Bitcoin ledger, in which every input points to the output it spends with its script type, value and creation block, through block 978,255 (30 November 2026). Taproot outputs are left out, because a key-path spend hides any multisignature policy.</li>
+        <li><strong>Series:</strong> daily transactions spending dormant outputs of the exposed kind: Android-era P2PKH in 2013; P2WPKH and P2WSH in 2023; in 2026, P2WPKH created since March 2021, when the flawed firmware shipped, and P2WSH vaults by the quorum decoded from their script. Each has a control the flaw could not reach.</li>
+        <li><strong>Estimate:</strong> a Poisson difference-in-differences on daily counts with fee-rate slopes for each series, over Week 1 against a baseline of the preceding 21 to 29 days (shorter in 2023). Every estimate is checked at quiet dates of the same year, and the 17 tests on 2023 are corrected with Holm's method.</li>
+        <li><strong>Attackers and Lightning removed:</strong> the 4,017 sweep transactions from the 4,925 Coldcard victim addresses that Coldcard Watch lists; in 2013, spends of the 157 keys recoverable from repeated signature nonces; in a second version of the 2023 results, every transaction touching the 314,771 scripts on the Milk Sad lists; and public Lightning channel closes from 2-of-2 spends.</li>
+      </ul>
+      <h3>What this doesn't show</h3>
+      <ul class="plain">
+        <li>Who moved, or where the coins went. The ledger shows script types and creation blocks, not devices or owners.</li>
+        <li>An independent test of the vault order: the paper's scoping probe found it before the method was fixed, so the paper re-derives it.</li>
+        <li>The Cake Wallet seed flaw and Ill Bloom, which may meet the paper's inclusion rule but are not measured.</li>
+      </ul>
+      <p>Code, aggregate data and the data behind every figure are in the
+        <a href="https://github.com/bitcoindatalabs/cold-storage-key-rotation">paper's repository</a>.</p>
+    </section>
+
+    <section class="report-card">
+      <h2><i class="fas fa-quote-right" style="color: var(--primary);"></i> The paper</h2>
+      <p>Saurabh Kumar and Marisha Sahay. <em>When Do Bitcoin Holders Rotate Their Keys? Evidence from Wallet Vulnerability Disclosures, 2013–2026.</em>
+        arXiv:XXXX.XXXXX, 2026. <a href="https://arxiv.org/abs/XXXX.XXXXX">Abstract</a> ·
+        <a href="https://arxiv.org/html/XXXX.XXXXX">HTML</a> · <a href="https://github.com/bitcoindatalabs/cold-storage-key-rotation">Code and data</a></p>
+      <details class="tableview"><summary>BibTeX</summary>
+        <pre class="cite">@misc{kumar2026coldstorage,
+  title  = {When Do Bitcoin Holders Rotate Their Keys? Evidence from Wallet Vulnerability Disclosures, 2013--2026},
+  author = {Saurabh Kumar and Marisha Sahay},
+  year   = {2026},
+  eprint = {XXXX.XXXXX},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  doi    = {10.48550/arXiv.XXXX.XXXXX},
+  url    = {https://arxiv.org/abs/XXXX.XXXXX}
+}</pre>
+      </details>
+      <p style="margin-top: 14px;">Related: <a href="../2026-11-who-patches-lightning/index.html">Who patches the Lightning Network?</a> · <a href="../2026-11-who-sets-mempool-policy/index.html">Who sets Bitcoin's mempool policy?</a> · <a href="../2026-11-lightning-force-closes/index.html">What does it cost to force-close a Lightning channel?</a> · <a href="../2026-11-client-diversity-explained/index.html">Does client diversity protect the Lightning Network?</a></p>
+      <p class="sub">We report aggregates only: no address, transaction or key appears here or in the data, and the wallets and vendors we name are named in the paper. Writing about this? Contact <a href="mailto:sorukumar@bitcoindatalabs.org">sorukumar@bitcoindatalabs.org</a>.</p>
+    </section>
+  </main>
+
+  <footer class="bdl-global-footer">
+    <div class="bdl-footer-inner">
+      <div class="bdl-footer-copyright">
+        <p style="margin: 0;">© <span id="footer-year">2026</span> <a href="https://bitcoindatalabs.org" target="_blank">Bitcoin Data Labs</a>. All rights reserved.</p>
+      </div>
+      <div class="bdl-footer-socials">
+        <a href="https://github.com/bitcoindatalabs/Bitcoin-Data-Labs" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+        <a href="https://x.com/sorukumar" target="_blank" title="X / Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="https://www.linkedin.com/company/bitcoin-data-labs" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../shared/js/explainer-charts.js"></script>
+  <script>
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    (async () => {
+      const C = BDLCharts;
+      const single = C.css('--c-lnd'), vault = C.css('--c-eclair'), q35 = C.css('--c-ldk'), attack = C.css('--c-cln'),
+            mark = C.css('--ink-mark'), mid = C.css('--ink-mid'), light = C.css('--ink-mark-light');
+      const pct = (v) => `${v.toFixed(1)}%`;
+      const pct2 = (v) => `${v.toFixed(2)}%`;
+      const times = (v) => `${v.toFixed(2)}×`;
+      const dayTip = (d) => (d === 0 ? 'Day 0' : d > 0 ? `Day ${d}` : `Day −${-d}`);
+      const dayTick = (d) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '0');
+
+      let D;
+      try {
+        D = await (await fetch('data/processed/key-rotation.json')).json();
+      } catch (err) {
+        document.querySelectorAll('.chart').forEach((el) => {
+          el.innerHTML = '<p class="sub">Could not load <code>data/processed/key-rotation.json</code>. Serve this folder over HTTP rather than opening it directly from disk.</p>';
+        });
+        return;
+      }
+
+      // 1. Daily spends over their own baseline, exposed and control (same scale side by side)
+      const eventChart = (id, e, aria) => C.lines(document.getElementById(id), {
+        aria, xNum: true, xFmt: dayTick, xTip: dayTip, xHeader: 'Day',
+        yMin: 0, yMax: 15, yFmt: (v) => v + '×', valueFmt: times, height: 200,
+        bands: [{ from: 0, to: 6, label: 'Week 1' }],
+        hlines: [{ y: 1 }],
+        series: [
+          { name: 'Exposed', color: single, endLabel: 'Exposed', points: e.rel_day.map((x, i) => ({ x, y: e.exposed[i] })) },
+          { name: 'Control', color: mid, endLabel: 'Control', points: e.rel_day.map((x, i) => ({ x, y: e.control[i] })) },
+        ],
+      });
+      eventChart('c-android', D.event_time.android, 'Android 2013: daily single-output spends of Android-era P2PKH outputs and two-output control spends, each over its baseline mean, from 21 days before to 28 days after the alert');
+      eventChart('c-coldcard', D.event_time.coldcard, 'Coldcard 2026: daily spends of exposed P2WPKH outputs and of pre-2021 P2PKH control outputs, each over its baseline mean, from 21 days before to 30 days after the drain');
+
+      // 2. Attackers against holders: running share of each one's own total
+      const R = D.race;
+      C.lines(document.getElementById('c-race'), {
+        aria: 'Coldcard 2026: running share of what the attackers swept and of the holders\' 30-day excess BTC, by day from the drain',
+        xNum: true, xFmt: dayTick, xTip: dayTip, xHeader: 'Day',
+        yMin: 0, yMax: 100, yFmt: (v) => v + '%', valueFmt: pct, height: 210,
+        hlines: [{ y: 50, label: 'half' }],
+        series: [
+          { name: 'Attackers', color: attack, endLabel: 'Attackers', points: R.day.map((x, i) => ({ x, y: R.attackers[i] })) },
+          { name: 'Holders', color: single, endLabel: 'Holders', points: R.day.map((x, i) => ({ x, y: R.holders[i] })) },
+        ],
+      });
+
+      // 3. Quorum pace, counting transactions
+      const qColor = { single, q23: vault, q35, q6: mark };
+      C.lines(document.getElementById('c-quorum'), {
+        aria: 'Coldcard 2026: running share of each group\'s 30-day excess transactions, single-key, 2-of-3, 3-of-5 and six or more keys, by day from the drain',
+        xNum: true, xFmt: dayTick, xTip: dayTip, xHeader: 'Day',
+        yMin: -5, yMax: 100, yFmt: (v) => v + '%', valueFmt: pct, height: 230,
+        hlines: [{ y: 50, label: 'half' }, { y: 90, label: '90%' }],
+        series: D.quorum.map((q) => ({
+          name: `${q.label} (half by day ${q.p50})`, color: qColor[q.kind], endLabel: q.label, width: q.kind === 'q6' ? 1.6 : 2,
+          points: q.pct.map((y, x) => ({ x, y })),
+        })),
+      });
+
+      // 4. Fingerprints: baseline against Week 1
+      const fpColor = { single, vault, control: mid };
+      const fpChart = (id, rows, aria) => C.dumbbell(document.getElementById(id), {
+        aria, max: 100, tickFmt: (v) => v + '%', fromName: 'Baseline', toName: 'Week 1',
+        rows: rows.map((r) => ({
+          label: r.label, from: r.pre, to: r.wk1, color: fpColor[r.kind],
+          text: `${pct2(r.pre)} → ${pct2(r.wk1)}`, fromText: pct2(r.pre), toText: pct2(r.wk1),
+        })),
+      });
+      fpChart('c-oneout', D.fingerprints.pct_n_out_1, 'Coldcard 2026: share of dormant spends with a single output, baseline against Week 1, for exposed single-key outputs, P2WSH vaults and the P2PKH control');
+      fpChart('c-top2wsh', D.fingerprints.pct_to_p2wsh, 'Coldcard 2026: share of dormant spends whose largest output is P2WSH, baseline against Week 1, for exposed single-key outputs, P2WSH vaults and the P2PKH control');
+
+      // 5. Placebo strip: each real event against the quiet dates of its year
+      const host = document.getElementById('c-placebo');
+      const callouts = [];
+      D.placebo.forEach((row, i) => row.events.forEach((e) => callouts.push({ row: i, v: e.real, text: `${e.event} ${e.real.toFixed(3)}` })));
+      C.strip(host, {
+        aria: 'Week-1 estimate at each event and at quiet dates of the same year: the 2013 and 2026 theft events lie beyond every quiet date; the 2023 events lie among them',
+        max: 7, step: 2.8, tickFmt: (v) => v + '×', table: false,
+        kinds: {
+          quiet: { color: light, r: 2.1, name: 'Quiet date' },
+          single: { color: single, r: 6, name: 'Event', on_top: true },
+          vault: { color: vault, r: 6, name: 'Event', on_top: true },
+        },
+        callouts,
+        rows: D.placebo.map((row) => ({
+          label: row.label,
+          points: row.placebo.map((v) => ({ v, kind: 'quiet', title: `${row.label}: a quiet date`, valueText: v.toFixed(3) }))
+            .concat(row.events.map((e) => ({ v: e.real, kind: row.kind, title: `${row.label}: ${e.event}`, valueText: e.real.toFixed(3) }))),
+        })),
+      });
+      C.tableView(host, ['Series', 'Event', 'Week-1 estimate', 'Quiet dates at least as far from 1'],
+        D.placebo.flatMap((row) => row.events.map((e) => [row.label, e.event, e.real.toFixed(3), `${e.as_extreme} of ${row.n}`])));
+    })();
+  </script>
+</body>
+</html>

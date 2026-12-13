@@ -11,6 +11,14 @@ and answers it with interactive charts, and each one stands on its own.
 
 Newest first.
 
+**[When Do Bitcoin Holders Rotate Their Keys?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-12-when-holders-rotate-keys/)**
+· 2013 – Nov 2026<br>
+A short guide to our paper *When Do Bitcoin Holders Rotate Their Keys? Evidence from Wallet Vulnerability Disclosures,
+2013–2026*. Holders moved within days when coins were being stolen, and not detectably otherwise. In 2026 the attackers
+took 75.9% of what they swept on day 0, half of the holders' excess BTC took until day 3, and vaults that need more
+signers moved later.<br>
+[arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) · [source](analyses/2026-12-when-holders-rotate-keys/)
+
 **[Who Sets Bitcoin's Mempool Policy?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-11-who-sets-mempool-policy/)**
 · 2024 – Nov 2026<br>
 A short guide to our paper *Who Sets Bitcoin's Mempool Policy? Evidence from Blocks and Node Snapshots, 2024–2026*.
@@ -80,7 +88,8 @@ python3 run.py --paper-repo /path/to/ln-client-diversity
 
 * Paper code and data: [ln-client-diversity](https://github.com/bitcoindatalabs/ln-client-diversity) ·
   [ln-upgrade-dynamics](https://github.com/bitcoindatalabs/ln-upgrade-dynamics) ·
-  [ln-force-close-costs](https://github.com/bitcoindatalabs/ln-force-close-costs)
+  [ln-force-close-costs](https://github.com/bitcoindatalabs/ln-force-close-costs) ·
+  [cold-storage-key-rotation](https://github.com/bitcoindatalabs/cold-storage-key-rotation)
 * [Bitcoin Data Labs](https://bitcoindatalabs.org)
 * Questions or corrections: open an issue, or write to
   [sorukumar@bitcoindatalabs.org](mailto:sorukumar@bitcoindatalabs.org).

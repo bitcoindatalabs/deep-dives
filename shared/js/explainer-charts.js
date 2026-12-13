@@ -280,11 +280,12 @@
 
   /* ---------- strip (one dot per point, dodged into a beeswarm) ----------
      rows: [{label, points:[{v, kind, title, valueText}]}]; kinds: {k:{color, r, name, on_top}};
-     callouts: [{row, v, text}] */
+     callouts: [{row, v, text}] ; step: optional row spacing of the swarm in px (default 9, 6.5 on phones),
+     for rows with many small dots */
   function strip(container, o) {
     mount(container, (w) => {
       const narrow = w < 600;
-      const k = narrow ? 0.7 : 1, step = narrow ? 6.5 : 9, cap = narrow ? 9 : 12;
+      const k = narrow ? 0.7 : 1, step = o.step ? o.step * (narrow ? 0.75 : 1) : (narrow ? 6.5 : 9), cap = narrow ? 9 : 12;
       const x0 = narrow ? 6 : Math.min(w * 0.3, Math.max(...o.rows.map((r) => textW(r.label, 12, 600))) + 16), x1 = w - 10;
       const max = o.max;
       const sx = (v) => x0 + (v / max) * (x1 - x0);
@@ -361,19 +362,25 @@
   }
 
   /* ---------- line chart with crosshair ----------
-     series: [{name, color, width, points:[{t, y}], endLabel}] ; yMin, yMax ; bands: [{from, to, label}] */
+     series: [{name, color, width, points:[{t, y}], endLabel}] ; yMin, yMax ; bands: [{from, to, label}]
+     hlines: [{y, label}] reference lines (e.g. a baseline of 1, or 50%).
+     xNum: true plots numeric x (points:[{x, y}], e.g. days from an event) instead of dates; then
+     xFmt labels the ticks, xTip titles the tooltip and table rows, xHeader heads the table's first column,
+     and bands/vlines take numbers. */
   function lines(container, o) {
+    const xOf = o.xNum ? (p) => p.x : (p) => parseDay(p.t);
+    const xv = o.xNum ? (v) => v : parseDay;
     mount(container, (w) => {
       const endW = Math.max(...o.series.map((s) => textW(s.endLabel || '', 12, 600))) + 14;
       const x0 = 36, x1 = w - endW, y0 = 14, plotH = o.height || 230, y1 = y0 + plotH;
-      const ts = o.series[0].points.map((p) => parseDay(p.t));
+      const ts = o.series[0].points.map(xOf);
       const tMin = ts[0], tMax = ts[ts.length - 1];
       const sx = (t) => x0 + ((t - tMin) / (tMax - tMin)) * (x1 - x0);
       const sy = (v) => y1 - ((v - o.yMin) / (o.yMax - o.yMin)) * plotH;
       const h = y1 + 30;
       const svg = root(container, w, h, o.aria);
       (o.bands || []).forEach((b) => {
-        const bx0 = sx(Math.max(tMin, parseDay(b.from))), bx1 = sx(Math.min(tMax, parseDay(b.to)));
+        const bx0 = sx(Math.max(tMin, xv(b.from))), bx1 = sx(Math.min(tMax, xv(b.to)));
         el('rect', { x: bx0, y: y0, width: bx1 - bx0, height: plotH, fill: css('--gap-band') }, svg);
         text(svg, bx0 + 6, y0 + 13, b.label, 'annot');
       });
@@ -382,11 +389,15 @@
         el('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v), stroke: css('--grid'), 'stroke-width': 1 }, gy);
         text(gy, x0 - 6, sy(v) + 4, (o.yFmt || ((x) => x))(v), '', { 'text-anchor': 'end' });
       });
+      (o.hlines || []).forEach((r) => {
+        el('line', { x1: x0, x2: x1, y1: sy(r.y), y2: sy(r.y), stroke: css('--ink-mid'), 'stroke-width': 1, 'stroke-dasharray': '4 3' }, svg);
+        if (r.label) text(svg, x0 + 4, sy(r.y) - 5, r.label, 'annot');
+      });
       // optional event lines (e.g. software releases): vlines: [{t, label}]. A label that would overlap the
       // previous one drops a line.
       const placed = [];
       (o.vlines || []).forEach((v) => {
-        const t = parseDay(v.t);
+        const t = xv(v.t);
         if (t < tMin || t > tMax) return;
         const x = sx(t);
         el('line', { x1: x, x2: x, y1: y0, y2: y1, stroke: css('--ink-mark-light'), 'stroke-width': 1, 'stroke-dasharray': '4 3' }, svg);
@@ -399,27 +410,34 @@
         text(svg, right ? x + 5 : x - 5, y0 + 11 + row * 13, v.label, 'annot', right ? null : { 'text-anchor': 'end' });
       });
       const gx = el('g', { class: 'tick' }, svg);
-      const startYear = new Date(tMin).getUTCFullYear();
-      const endYear = new Date(tMax).getUTCFullYear();
-      const pxPerYear = (x1 - x0) / Math.max(1, endYear - startYear + 1);
-      const showHalf = pxPerYear >= 85;
-      const yearStep = pxPerYear < 38 ? 2 : 1;
-      for (let yr = startYear; yr <= endYear; yr++) {
-        [0, 6].forEach((mo) => {
-          if (mo === 6 && !showHalf) return;
-          if (mo === 0 && (yr - startYear) % yearStep !== 0) return;
-          const t = Date.UTC(yr, mo, 1);
-          if (t < tMin || t > tMax) return;
+      if (o.xNum) {
+        ticks(tMin, tMax, Math.max(2, Math.min(8, Math.floor((x1 - x0) / 70)))).forEach((t) => {
           el('line', { x1: sx(t), x2: sx(t), y1: y1, y2: y1 + 4, stroke: css('--axis') }, gx);
-          text(gx, sx(t), y1 + 18, mo === 0 ? String(yr) : 'Jul', '', { 'text-anchor': 'middle' });
+          text(gx, sx(t), y1 + 18, (o.xFmt || String)(t), '', { 'text-anchor': 'middle' });
         });
+      } else {
+        const startYear = new Date(tMin).getUTCFullYear();
+        const endYear = new Date(tMax).getUTCFullYear();
+        const pxPerYear = (x1 - x0) / Math.max(1, endYear - startYear + 1);
+        const showHalf = pxPerYear >= 85;
+        const yearStep = pxPerYear < 38 ? 2 : 1;
+        for (let yr = startYear; yr <= endYear; yr++) {
+          [0, 6].forEach((mo) => {
+            if (mo === 6 && !showHalf) return;
+            if (mo === 0 && (yr - startYear) % yearStep !== 0) return;
+            const t = Date.UTC(yr, mo, 1);
+            if (t < tMin || t > tMax) return;
+            el('line', { x1: sx(t), x2: sx(t), y1: y1, y2: y1 + 4, stroke: css('--axis') }, gx);
+            text(gx, sx(t), y1 + 18, mo === 0 ? String(yr) : 'Jul', '', { 'text-anchor': 'middle' });
+          });
+        }
       }
       el('line', { x1: x0, x2: x1, y1: y1, y2: y1, stroke: css('--axis'), 'stroke-width': 1 }, svg);
       o.series.forEach((s) => {
-        const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${sx(parseDay(p.t)).toFixed(1)},${sy(p.y).toFixed(1)}`).join('');
+        const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${sx(xOf(p)).toFixed(1)},${sy(p.y).toFixed(1)}`).join('');
         el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
         const last = s.points[s.points.length - 1];
-        el('circle', { cx: sx(parseDay(last.t)), cy: sy(last.y), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2 }, svg);
+        el('circle', { cx: sx(xOf(last)), cy: sy(last.y), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2 }, svg);
       });
       // end labels, nudged apart only when they would overlap
       const ends = o.series.map((s) => ({ s, y: sy(s.points[s.points.length - 1].y) })).sort((a, b) => a.y - b.y);
@@ -435,7 +453,7 @@
         const x = sx(ts[i]);
         cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
         o.series.forEach((s, j) => { dots[j].setAttribute('cx', x); dots[j].setAttribute('cy', sy(s.points[i].y)); dots[j].setAttribute('visibility', 'visible'); });
-        showTip(cx, cy, { title: (o.tipDate || fmtMonth)(ts[i]), rows: o.series.map((s) => ({ value: o.valueFmt(s.points[i].y), label: s.name, color: s.color })) });
+        showTip(cx, cy, { title: (o.xNum ? (o.xTip || String) : (o.tipDate || fmtMonth))(ts[i]), rows: o.series.map((s) => ({ value: o.valueFmt(s.points[i].y), label: s.name, color: s.color })) });
       };
       const hide = () => { cross.setAttribute('visibility', 'hidden'); dots.forEach((d) => d.setAttribute('visibility', 'hidden')); hideTip(); };
       overlay.setAttribute('tabindex', '0');
@@ -459,8 +477,9 @@
       });
     });
     if (o.table !== false) {
-      tableView(o.tableHost || container, ['Month'].concat(o.series.map((s) => s.name)),
-        o.series[0].points.map((p, i) => [fmtMonth(parseDay(p.t))].concat(o.series.map((s) => o.valueFmt(s.points[i].y)))));
+      const rowLabel = o.xNum ? (p) => (o.xTip || String)(p.x) : (p) => fmtMonth(parseDay(p.t));
+      tableView(o.tableHost || container, [o.xNum ? (o.xHeader || 'Day') : 'Month'].concat(o.series.map((s) => s.name)),
+        o.series[0].points.map((p, i) => [rowLabel(p)].concat(o.series.map((s) => o.valueFmt(s.points[i].y)))));
     }
   }
 
