@@ -17,7 +17,7 @@ A short guide to our paper *When Do Bitcoin Holders Rotate Their Keys? Evidence 
 2013–2026*. Holders moved within days when coins were being stolen, and not detectably otherwise. In 2026 the attackers
 took 75.9% of what they swept on day 0, half of the holders' excess BTC took until day 3, and vaults that need more
 signers moved later.<br>
-[arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) · [source](analyses/2026-12-when-holders-rotate-keys/)
+[arXiv:2612.21075](https://arxiv.org/abs/2612.21075) · [source](analyses/2026-12-when-holders-rotate-keys/)
 
 **[Who Sets Bitcoin's Mempool Policy?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-11-who-sets-mempool-policy/)**
 · 2024 – Nov 2026<br>

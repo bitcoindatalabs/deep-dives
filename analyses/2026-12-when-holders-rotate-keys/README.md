@@ -1,6 +1,6 @@
 # 🔑 When Do Bitcoin Holders Rotate Their Keys? (the paper, explained)
 
-> **Paper:** [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) · data to 2026-11-30 (block 978,255)
+> **Paper:** [arXiv:2612.21075](https://arxiv.org/abs/2612.21075) · data to 2026-11-30 (block 978,255)
 > **Interactive Report:** [`./index.html`](./index.html)
 > **Paper code and data:** [bitcoindatalabs/cold-storage-key-rotation](https://github.com/bitcoindatalabs/cold-storage-key-rotation)
 
