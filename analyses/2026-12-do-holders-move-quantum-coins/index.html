@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Do Bitcoin Holders Move Quantum-Exposed Coins? | Bitcoin Data Labs</title>
+  <meta name="description" content="A short guide to our paper on Bitcoin's key-level quantum exposure and flows from 2009 to December 2026. Over a third of supply sat exposed at the November cut, mostly behind reused hashes; technical milestones drew no robust move to fresh keys, and early December's rotation still left 31.59% of supply exposed.">
+
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/css/style.css">
+  <link rel="stylesheet" href="../../shared/css/explainer.css">
+</head>
+<body class="has-fixed-header">
+
+  <div class="top-bar app-header-main">
+    <div class="bdl-header-container">
+      <div class="logos-container">
+        <div class="app-logo">
+          <a href="../../index.html" class="app-name">deep-dives</a>
+        </div>
+        <div class="divider"></div>
+        <div class="parent-logo">
+          <a href="https://bitcoindatalabs.org/">
+            <img src="../../logo.svg" alt="Bitcoin Data Labs" class="parent-logo-img" onerror="this.onerror=null; this.src='https://bitcoindatalabs.org/logo.svg';">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <a href="../../index.html" class="back-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Deep Dives Hub</a>
+
+    <header class="ex-hero">
+      <div class="ex-meta">
+        <span class="dive-badge badge-onchain">On-chain</span>
+        <span class="dive-badge badge-security">Security</span>
+        <span class="mono">Research paper · arXiv:2612.26891 · data to 30 Nov 2026 (+ 1–13 Dec check)</span>
+      </div>
+      <h1 class="ex-title">Do Bitcoin holders move quantum-exposed coins?</h1>
+      <p class="ex-dek">A short guide to our paper on Bitcoin's key-level quantum exposure, monthly flows, format survival and holder reactions from 2009 to December 2026, and the data behind it.</p>
+      <ul class="ex-links">
+        <li><a href="https://arxiv.org/abs/2612.26891"><i class="fas fa-file-lines" aria-hidden="true"></i> The paper (arXiv)</a></li>
+        <li><a href="https://github.com/bitcoindatalabs/pq-exposure-migration"><i class="fab fa-github" aria-hidden="true"></i> Code and data</a></li>
+        <li><a href="../2026-12-when-holders-rotate-keys/index.html"><i class="fas fa-arrow-right" aria-hidden="true"></i> When do holders rotate keys?</a></li>
+      </ul>
+    </header>
+
+    <section class="answer" aria-labelledby="summary-h">
+      <p class="lbl" id="summary-h">Summary in plain words</p>
+      <p><strong>Through November 2026, the quantum-exposed supply was growing and no technical milestone moved coins to fresh keys. Early December saw large reused outputs rotate after a U.S. advisory, yet nearly a third of supply stayed behind.</strong></p>
+      <ul class="summary">
+        <li><a href="#s1" class="n">1</a><span><strong>Over a third of supply was exposed, mostly behind reused hashes.</strong> On 30 November 2026, 7.24 million BTC (35.96% of supply) sat exposed, 73.3% of it in reused hash-based outputs.</span></li>
+        <li><a href="#s2" class="n">2</a><span><strong>Exposure grew in place, not from new payments to public keys.</strong> In 2024–2026, spends exceeded creation inflows by 4.49 million BTC, while 5.79 million BTC became exposed after creation.</span></li>
+        <li><a href="#s3" class="n">3</a><span><strong>Transactions changed format fast, while stored value stayed behind.</strong> SegWit reached 90.5% of transactions, yet 48.96% of supply still sat in pre-SegWit formats at the November cut.</span></li>
+        <li><a href="#s4" class="n">4</a><span><strong>Technical milestones drew no robust move to fresh keys.</strong> None of 12 pre-registered tests survives correction; dormant Taproot exits went mostly to public keys, and no-soft-fork vaults moved 0.2098 BTC.</span></li>
+        <li><a href="#s5" class="n">5</a><span><strong>Large reused outputs rotated in December; P2PK stayed put.</strong> Over 1–13 December, exposure fell 878,277 BTC to 31.59%, led by reused outputs of at least 100 BTC; 98.8% of P2PK stayed unspent.</span></li>
+      </ul>
+    </section>
+
+    <!-- ===================================================================== 1. EXPOSED STOCK & FORMAT MIX -->
+    <section class="report-card" id="s1">
+      <h2><span class="num">1</span> Over a third of supply was exposed, mostly behind reused hashes</h2>
+      <p>Under draft standard BIP 362, an unspent output is <strong>exposed at rest</strong> if its type publishes a key on creation (P2PK, P2TR, bare multisig) or if the key or script behind its hash has appeared on-chain. On 30 November 2026 (block 978,255), <strong>7,235,766 BTC</strong> (<strong>7.24 million BTC</strong>, <strong>35.96%</strong> of supply; ceiling 35.98% with 2,618 BTC undetermined) sat exposed, up from a 29.0% low in January 2021 (93.1% in 2009). Reused hash formats held <strong>5.30 million BTC</strong> (<strong>73.3%</strong>), led by SegWit P2WPKH (2.20M, 30.4%) over P2PK (1.71M, 23.7%); outputs ≥ 100 BTC held <strong>4.16 million BTC</strong> (57.5%) and <strong>4.19 million BTC</strong> (57.9%) were dormant for at least a year.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Exposed share of supply, 2009–2026</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> Total exposed at rest</span>
+            <span><i class="ln" style="background: var(--ink-mark);"></i> Dormant (≥ 1 yr)</span>
+          </div>
+          <div class="chart" id="c-stock-share"></div>
+          <p class="sub">Month-end share of spendable supply, Jan 2009 – Nov 2026 (215 months). Dashed: Jan 2021 low (29.0%).</p>
+        </div>
+        <div>
+          <h3>Exposed stock by format, Nov 2026</h3>
+          <div class="chart" id="c-stock-formats"></div>
+          <p class="sub">Exposed-at-rest BTC on 30 Nov 2026 (share of 7.24M exposed). Bare multisig adds 68 BTC; 64.0% is exposed only on spend.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>This is a lower bound for on-chain disclosure, not an off-chain audit.</strong> Off-chain key sharing (xpubs, wallet services), mempool spends, cross-encoding hash matches and Taproot control-block internal keys are not counted.</div>
+    </section>
+
+    <!-- ===================================================================== 2. FLOWS: IN-PLACE REUSE -->
+    <section class="report-card" id="s2">
+      <h2><span class="num">2</span> Exposure grew in place, not from new payments to public keys</h2>
+      <p>Across all 215 months, stock obeys an exact satoshi identity: prior stock plus creation inflows, plus outputs exposed <strong>in place after creation</strong> (when another spend reveals the same key or script), minus spends. Across 35 months (Jan 2024 – Nov 2026), <strong>588 million BTC</strong> entered at creation (90% to already-public hashes) while <strong>592 million BTC</strong> left when spent—spends beat creation by <strong>4.49 million BTC</strong>. Stock still grew <strong>1.30 million BTC</strong> (supply grew 0.53M) because <strong>5.79 million BTC</strong> became exposed in place: P2WPKH rose <strong>1.38 million BTC</strong>, P2WSH 0.29M and P2TR 0.17M, while P2PKH (−0.30M) and P2SH (−0.23M) fell.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>In-place exposure against dormant outflows</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-lnd);"></i> Exposed in place</span>
+            <span><i class="ln" style="background: var(--ink-mark);"></i> Dormant spent (≥ 1 yr)</span>
+          </div>
+          <div class="chart" id="c-flows-monthly"></div>
+          <p class="sub">Monthly flows, Jan 2024 – Nov 2026 (kBTC/month). Only 2.85M BTC (0.5% of outflow) came from dormant outputs.</p>
+        </div>
+        <div>
+          <h3>Exposed stock by format, Dec 2023 to Nov 2026</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ring"></i> Dec 2023</span>
+            <span><i class="dot" style="background: var(--c-lnd);"></i> Nov 2026</span>
+          </div>
+          <div class="chart" id="c-format-shift"></div>
+          <p class="sub">Exposed-at-rest BTC at year-end 2023 (open) and 30 Nov 2026 (filled), million BTC.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>High turnover hides a static core.</strong> Short-lived exchange and payment churn accounts for nearly all of the 592 million BTC outflow; dormant coins were 0.5% of spends (2.85M BTC), while 0.58M BTC of dormant value became exposed in place.</div>
+    </section>
+
+    <!-- ===================================================================== 3. FORMAT SURVIVAL -->
+    <section class="report-card" id="s3">
+      <h2><span class="num">3</span> Transactions changed format fast, while stored value stayed behind</h2>
+      <p>SegWit (activated Aug 2017) hit half of transactions in October 2019 and nine in ten in May 2023 (<strong>90.5%</strong> by Nov 2026), yet <strong>9.85 million BTC</strong> (<strong>48.96%</strong> of supply) still sat in P2PK, P2PKH or P2SH at the cut (30.9% in P2PK and P2PKH). On value-weighted Kaplan–Meier survival after a first dormant year, stored value halves in 0.49 yr for P2WSH, 1.00 for P2SH, 1.15 for P2TR, <strong>1.65 yr</strong> for P2PKH and <strong>1.95 yr</strong> for P2WPKH—yet 26.9% of P2WPKH and 18.1% of P2PKH remain at five years, and 11.5% of P2PKH at ten. Overall dormant <strong>P2PK</strong> has not halved in 17.6 years (<strong>64.5%</strong> unspent at ten years, 97% coinbase), while non-coinbase P2PK halves in <strong>0.27 years</strong>.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Stored value remaining after a first dormant year</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-cln);"></i> P2PK</span>
+            <span><i class="ln" style="background: var(--c-lnd);"></i> P2WPKH</span>
+            <span><i class="ln" style="background: var(--ink-mid);"></i> P2PK (no cb)</span>
+            <span><i class="ln" style="background: var(--c-eclair);"></i> P2WSH</span>
+          </div>
+          <div class="chart" id="c-survival"></div>
+          <p class="sub">Value-weighted Kaplan–Meier survival (years 0–8 after first dormant year), censored at 30 Nov 2026. Dashed: 50%.</p>
+        </div>
+        <div>
+          <h3>SegWit transactions against pre-SegWit supply</h3>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ln" style="background: var(--c-eclair);"></i> SegWit txs</span>
+            <span><i class="ln" style="background: var(--ink-mark);"></i> Pre-SegWit supply</span>
+          </div>
+          <div class="chart" id="c-segwit-gap"></div>
+          <p class="sub">Monthly SegWit transaction share vs supply in P2PK, P2PKH and P2SH, Jan 2015 – Nov 2026. Dashed: Aug 2017.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>P2SH wraps some SegWit, and output counts overstate Taproot.</strong> Pre-SegWit supply (48.96%) includes wrapped SegWit in P2SH; P2PK and P2PKH hold 30.9%. Taproot leads UTXO counts (52.4M, 32.3%) yet holds 217,940 BTC (1.08% of supply).</div>
+    </section>
+
+    <!-- ===================================================================== 4. MILESTONES, P2TR EXITS & NO-FORK VAULTS -->
+    <section class="report-card" id="s4">
+      <h2><span class="num">4</span> Technical milestones drew no robust move to fresh keys</h2>
+      <p>We test dormant exposed outflows to <strong>fresh hash-based outputs</strong> (keys unpublished by day end) over 29 days from four milestones vs 28 days before, against matched unexposed controls (fee-adjusted Poisson DiD): NIST standards (13 Aug 2024), Chaincode report (28 May 2025), Babbush et al. (30 Mar 2026) and the BIP 361 merge (14 Apr 2026). Across all <strong>12 primary tests</strong>, <strong>zero</strong> survive Holm correction, and dormant P2PK is too sparse (at most 2 active days). The joint Mar–Apr 2026 window shows a <strong>7.78×</strong> P2TR rise (95% CI 1.30–18.12, p = 0.0042; 3.0 to 18.3 BTC/day), but Newey–West OLS gives 2.57× (p = 0.056), two of seven placebos moved as far, and dropping ten transactions cuts it to <strong>2.54×</strong>. Total dormant spending rose after three milestones (up to 15.61× for P2TR after BIP 361), so coins moved without measurably reaching fresh keys.</p>
+      <p>Dormant <strong>P2TR</strong> exits confirm this: May–Nov 2026 saw <strong>29,078 BTC</strong> spent (4,154 vs 1,417 BTC/month) mainly because dormant P2TR stock doubled (28,831 to 64,532 BTC), raising the stock-adjusted rate only 1.3× (4.9% to 6.4%; already 6.8% in Jan–Apr). Although <strong>62.7%</strong> went to hash formats (58.1% P2WPKH), <strong>62.4%</strong> of that went to already-public keys (37.6% fresh; 1% in peak July 2026, 12,209 BTC). Mainnet <strong>no-soft-fork PQ vaults</strong> (QSB, PQB, PQSB; blocks 958,000–980,056) totalled 45 bare outputs and 5,524 PQSB-segwit spends (<strong>0.2098 BTC</strong>, 6.24 blocks, median 1,500 satoshi); every spend hits 201 opcodes and executes ECDSA checks, six of 5,517 locks were double-spent, and 75.9% of output value returned to P2TR.</p>
+
+      <h3>Protective outflows around post-quantum milestones</h3>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot" style="background: var(--c-ldk);"></i> Dormant P2TR</span>
+        <span><i class="dot" style="background: var(--c-lnd);"></i> Dormant reused hash-based</span>
+      </div>
+      <div class="chart" id="c-milestones"></div>
+      <p class="sub">DiD ratio of dormant value moving to fresh hashes with 95% bootstrap intervals (log scale). Shaded: joint Mar–Apr 2026 window. P2PK is too sparse and omitted.</p>
+
+      <h3>Where dormant Taproot exits went</h3>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw" style="background: var(--c-eclair);"></i> Fresh hash-based (protected)</span>
+        <span><i class="sw" style="background: var(--c-lnd);"></i> Already-public hash-based</span>
+        <span><i class="sw" style="background: var(--c-ldk);"></i> Taproot / P2TR</span>
+      </div>
+      <div class="chart" id="c-p2tr-dest"></div>
+      <p class="sub">Value-weighted destinations of dormant P2TR spends: 39,682 BTC before BIP 361 (Jan 2024 – Apr 2026) vs 29,078 BTC after (May – Nov 2026).</p>
+
+      <div class="callout"><strong>A null result is a power bound, not proof nobody moved.</strong> Minimum detectable increases at 80% power run from 123% to 1,154% (intervals reach 14.94×), though monthly exposed stock grew 1.30 million BTC over 2024–2026 rather than falling.</div>
+    </section>
+
+    <!-- ===================================================================== 5. DECEMBER POST-CUT CHECK -->
+    <section class="report-card" id="s5">
+      <h2><span class="num">5</span> Large reused outputs rotated in December; P2PK stayed put</h2>
+      <p>After our 30 November cut, a 2 December U.S. NSA advisory urged immediate post-quantum migration, followed by Bitcoin developer statements on 3 and 7 December. Extending key-level checkpoints descriptively through 13 December (block 980,056), exposed supply ticked up to 35.99% on 1 December, fell 390,565 BTC through 9 December (34.02%), and fell <strong>878,277 BTC</strong> (4.37 pp) to <strong>6.36 million BTC</strong> (<strong>31.59%</strong>). Reused hash formats drove <strong>809,460 BTC</strong> (<strong>92.2%</strong>)—led by P2SH (561,705) and P2PKH (179,198)—and outputs ≥ <strong>100 BTC</strong> drove <strong>810,058 BTC</strong> (<strong>92.2%</strong>, lowering that band from 36.0% to 28.9%; under 1 BTC was 0.2%). Early <strong>P2PK</strong> fell 20,250 BTC (1.2%, 405 coinbase outputs of 50 BTC moving 100.0% to fresh hashes), leaving <strong>98.8%</strong> (1.69M BTC) unspent and <strong>3.61 million BTC</strong> (56.8%) dormant ≥ 1 year.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Exposed share of supply, 30 Nov – 13 Dec</h3>
+          <div class="chart" id="c-dec-daily"></div>
+          <p class="sub">Daily end-of-UTC-day checkpoints, blocks 978,255–980,056. Dashed: 2 Dec NSA advisory; 10 Dec wallet alert.</p>
+        </div>
+        <div>
+          <h3>Net drop in exposed stock by format</h3>
+          <div class="chart" id="c-dec-drop"></div>
+          <p class="sub">Decline from 30 Nov to 13 Dec 2026 (BTC). Reused hash formats drove 92.2% of the 878,277 BTC drop.</p>
+        </div>
+      </div>
+
+      <div class="callout"><strong>Descriptive check, and two events overlap after 9 December.</strong> These 13 days sit outside pre-registered tests. P2TR fell 48,564 BTC (22.3%): 29,831 BTC through 9 December and 18,733 BTC during 10–13 December, coinciding with an unrelated 10 December hardware-wallet Taproot key-reuse alert.</div>
+    </section>
+
+    <!-- ===================================================================== TAKEAWAYS & MISREADINGS -->
+    <section class="report-card">
+      <h2><i class="fas fa-compass" style="color: var(--primary);" aria-hidden="true"></i> Takeaways</h2>
+      <ul class="plain">
+        <li><strong>Stop address reuse before waiting for a soft fork.</strong> Reused hash outputs were 73.3% of exposed stock at the cut and 92.2% of December's drop; wallets can cut that today without consensus changes (our reading).</li>
+        <li><strong>Track stored value, not transaction share or output counts.</strong> SegWit hit 90.5% of transactions while 48.96% of supply sat in older formats; Taproot holds 32.3% of UTXOs yet 1.08% of supply.</li>
+        <li><strong>Design any sunset around dormant coins and unmoved P2PK.</strong> Even after December's rotation, 3.61 million BTC stayed dormant and 98.8% of P2PK unspent; milestones did not move dormant coins (our reading).</li>
+        <li><strong>Clarify how ECDSA tightening treats no-soft-fork vaults.</strong> QSB, PQB and PQSB carry 0.2098 BTC and execute ECDSA checks on every spend, so restricting ECDSA breaks them unless exempted; six locks were double-spent.</li>
+      </ul>
+
+      <h3>Common misreadings</h3>
+      <ul class="dodont">
+        <li><span class="no">"Quantum exposure is mostly old 2009–2010 P2PK coins."</span><span class="yes">P2PK holds 1.71 million BTC (23.7% of exposed stock). Reused hash formats hold 5.30 million BTC (73.3%), led by SegWit P2WPKH (2.20 million BTC).</span></li>
+        <li><span class="no">"Taproot adoption drove recent exposure growth."</span><span class="yes">From Dec 2023 to Nov 2026, P2TR added 0.17 million BTC while reused P2WPKH added 1.38 million and P2WSH 0.29 million BTC.</span></li>
+        <li><span class="no">"Coins leaving Taproot are moving to safety."</span><span class="yes">After BIP 361, 62.7% of dormant P2TR exits went to hash formats, yet 62.4% of that landed on already-public keys (only 1% fresh in July 2026).</span></li>
+        <li><span class="no">"The 7.78× Taproot spike around BIP 361 proves migration."</span><span class="yes">Newey–West OLS gives 2.57× (p = 0.056), two of seven placebos moved as far, and dropping ten transactions cuts it to 2.54×. Zero of 12 primary tests survive Holm correction.</span></li>
+        <li><span class="no">"December's drop shows voluntary migration solves this."</span><span class="yes">Outputs ≥ 100 BTC (92.2%) and reused hashes (92.2%) drove the 878,277 BTC drop; 31.59% stayed exposed, 98.8% of P2PK stayed unspent, and late P2TR exits overlapped a 10 Dec alert.</span></li>
+      </ul>
+    </section>
+
+    <!-- ===================================================================== METHOD, LIMITS -->
+    <section class="report-card">
+      <h2><i class="fas fa-flask" style="color: var(--primary);" aria-hidden="true"></i> How we measured it</h2>
+      <ul class="plain">
+        <li><strong>Ledger and cuts:</strong> all spendable outputs (less 150 BTC unspendable) through block 978,255 (30 Nov 2026: 20,119,319.85 BTC, 162,327,421 UTXOs of 3,744,895,095 created), extended to block 980,056 (13 Dec) for the post-cut check and PQ scan.</li>
+        <li><strong>Key-level matching:</strong> BIP 362 exposure heights across all six key encodings (excluding Taproot inscriptions) and revealed scripts; matches duncan0k at block 975,019 (7,164,124.05 vs 7,164,754.12 BTC, gap 630.07 BTC / 0.009%).</li>
+        <li><strong>Survival and milestones:</strong> value-weighted Kaplan–Meier after 365 days dormant; fee-adjusted Poisson DiD (28 pre vs 29 post days) vs matched controls (399 bootstrap draws, 7-day blocks, 7-lag Newey–West, 7 placebos, Holm over 12 tests).</li>
+        <li><strong>Exits and PQ scan:</strong> proportional non-<code>OP_RETURN</code> allocation (CoinJoin-like txs ≥ 5 inputs and ≥ 3 equal outputs ≥ 10,000 satoshi excluded); blocks 958,000–980,056 scanned for bare scripts ≥ 1,500 B and P2WSH ≥ 1,000 B with ≥ 10 ECDSA sigs.</li>
+      </ul>
+      <h3>What this doesn't show</h3>
+      <ul class="plain">
+        <li>Off-chain key disclosure (xpubs, wallet services, other chains), mempool short exposure, cross-encoding hash-only matches or Taproot control-block internal keys.</li>
+        <li>Holder motive: a move to a fresh hash address looks identical on-chain to an ordinary payment to a new recipient.</li>
+        <li>Multi-month shifts outside 4-week milestone windows, or causal attribution for the descriptive 1–13 December check.</li>
+      </ul>
+      <p>Code, aggregate data and figure inputs are in the <a href="https://github.com/bitcoindatalabs/pq-exposure-migration">paper's repository</a>.</p>
+    </section>
+
+    <section class="report-card">
+      <h2><i class="fas fa-quote-right" style="color: var(--primary);" aria-hidden="true"></i> The paper</h2>
+      <p>Saurabh Kumar and Marisha Sahay. <em>Do Bitcoin Holders Move Quantum-Exposed Coins? Evidence from Key-Level Exposure and Flows, 2009–2026.</em>
+        arXiv:2612.26891, 2026. <a href="https://arxiv.org/abs/2612.26891">Abstract</a> ·
+        <a href="https://arxiv.org/html/2612.26891">HTML</a> ·
+        <a href="https://arxiv.org/pdf/2612.26891">PDF</a> ·
+        <a href="https://github.com/bitcoindatalabs/pq-exposure-migration">Code and data</a></p>
+      <details class="tableview"><summary>BibTeX</summary>
+        <pre class="cite" role="region" aria-label="BibTeX citation" tabindex="0"><code>@misc{kumar2026pqexposure,
+  title  = {Do Bitcoin Holders Move Quantum-Exposed Coins? Evidence from Key-Level Exposure and Flows, 2009--2026},
+  author = {Saurabh Kumar and Marisha Sahay},
+  year   = {2026},
+  eprint = {2612.26891},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  doi    = {10.48550/arXiv.2612.26891},
+  url    = {https://arxiv.org/abs/2612.26891}
+}</code></pre>
+      </details>
+      <p style="margin-top: 14px;">Related: <a href="../2026-12-when-holders-rotate-keys/index.html">When do holders rotate keys?</a> · <a href="../2026-11-who-patches-lightning/index.html">Who patches Lightning?</a> · <a href="../2026-11-who-sets-mempool-policy/index.html">Who sets mempool policy?</a> · <a href="../2026-11-lightning-force-closes/index.html">Lightning force-close costs</a> · <a href="../2026-11-client-diversity-explained/index.html">Lightning client diversity</a></p>
+      <p class="sub">We report aggregates only: no address, raw public key or personal transaction appears here or in the released data. Writing about this? Contact <a href="mailto:sorukumar@bitcoindatalabs.org">sorukumar@bitcoindatalabs.org</a>.</p>
+    </section>
+  </main>
+
+  <footer class="bdl-global-footer">
+    <div class="bdl-footer-inner">
+      <div class="bdl-footer-copyright">
+        <p style="margin: 0;">© <span id="footer-year">2026</span> <a href="https://bitcoindatalabs.org" target="_blank" rel="noopener">Bitcoin Data Labs</a>. All rights reserved.</p>
+      </div>
+      <div class="bdl-footer-socials">
+        <a href="https://github.com/bitcoindatalabs/Bitcoin-Data-Labs" target="_blank" rel="noopener" aria-label="Bitcoin Data Labs on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+        <a href="https://x.com/sorukumar" target="_blank" rel="noopener" aria-label="Bitcoin Data Labs on X"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+        <a href="https://www.linkedin.com/company/bitcoin-data-labs" target="_blank" rel="noopener" aria-label="Bitcoin Data Labs on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../shared/js/explainer-charts.js"></script>
+  <script>
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    (async () => {
+      const C = BDLCharts;
+      const col = {
+        wpkh: C.css('--c-lnd'),
+        p2pk: C.css('--c-cln'),
+        p2wsh: C.css('--c-eclair'),
+        p2tr: C.css('--c-ldk'),
+        p2pkh: C.css('--ink-mark'),
+        p2sh: C.css('--ink-mid'),
+        p2pk_nocb: C.css('--ink-mid'),
+      };
+      const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const pct1 = (v) => `${v.toFixed(1)}%`;
+      const pct2 = (v) => `${v.toFixed(2)}%`;
+      const kbtc = (v) => `${v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k BTC`;
+      const mbtc = (v) => `${v.toFixed(2)}M BTC`;
+      const btc0 = (v) => `${Math.round(v).toLocaleString('en-US')} BTC`;
+      const isoMonth = (ym) => `${ym}-01`;
+      const ymToYear = (ym) => {
+        const [y, m] = ym.split('-').map(Number);
+        return y + (m - 1) / 12;
+      };
+      const yearToLabel = (v) => {
+        const y = Math.floor(v + 1e-6);
+        const m = Math.round((v - y) * 12);
+        return `${MON[m % 12]} ${y + Math.floor(m / 12)}`;
+      };
+
+      let D;
+      try {
+        D = await (await fetch('data/processed/pq-exposure.json')).json();
+      } catch (err) {
+        document.querySelectorAll('.chart').forEach((el) => {
+          el.innerHTML = '<p class="sub">Could not load <code>data/processed/pq-exposure.json</code>. Serve this folder over HTTP rather than opening it directly from disk.</p>';
+        });
+        return;
+      }
+
+      // 1a. Monthly exposed share & dormant core (2009-01..2026-11)
+      const S = D.stock_series;
+      C.lines(document.getElementById('c-stock-share'), {
+        aria: 'Monthly share of bitcoin supply exposed at rest and dormant exposed share from January 2009 to November 2026',
+        xNum: true, xFmt: (v) => String(Math.round(v)), xTip: yearToLabel, xHeader: 'Month',
+        yMin: 0, yMax: 100, yFmt: (v) => `${v}%`, valueFmt: pct2, height: 162,
+        vlines: [{ t: ymToYear(S.min_month), label: `2021 low (${S.min_pct.toFixed(1)}%)` }],
+        series: [
+          { name: 'Total exposed', color: col.wpkh, endLabel: 'Exposed', points: S.months.map((m, i) => ({ x: ymToYear(m), y: S.exposed_pct[i] })) },
+          { name: 'Dormant (≥1 yr)', color: col.p2pkh, endLabel: 'Dormant', points: S.months.map((m, i) => ({ x: ymToYear(m), y: S.dormant_pct[i] })) },
+        ],
+      });
+
+      // 1b. Exposed stock by output format at November 2026 cut
+      const sfHost = document.getElementById('c-stock-formats');
+      C.hbars(sfHost, {
+        aria: 'Exposed-at-rest bitcoin on 30 November 2026 by output format: P2WPKH 2.20M, P2PK 1.71M, P2PKH 1.16M, P2SH 1.15M, P2WSH 0.80M, P2TR 0.22M BTC',
+        max: 2.5, tickFmt: (v) => `${v}M`, barH: 16, rowH: 25, table: false,
+        rows: D.stock_formats.map((r) => ({
+          label: r.short, value: r.mbtc, color: col[r.kind],
+          valueText: `${r.mbtc.toFixed(2)}M (${r.share_of_exp.toFixed(1)}%)`,
+          note: `${r.label}: ${btc0(r.btc)}; ${r.share_of_type.toFixed(1)}% of all ${r.short} value is exposed`,
+          strong: r.id === 'p2wpkh',
+        })),
+      });
+      C.tableView(sfHost,
+        ['Format', 'Exposed (M BTC)', 'Exposed (BTC)', 'Share of exposed', 'Exposed share of format'],
+        D.stock_formats.map((r) => [r.label, r.mbtc.toFixed(2), r.btc.toLocaleString('en-US'), pct1(r.share_of_exp), pct1(r.share_of_type)]));
+
+      // 2a. Monthly in-place exposure R vs dormant spends X_dormant (2024-01..2026-11)
+      const F = D.flows_monthly;
+      C.lines(document.getElementById('c-flows-monthly'), {
+        aria: 'Monthly key-level flows from January 2024 to November 2026: value exposed in place after creation versus dormant exposed value spent, in thousand BTC',
+        yMin: 0, yMax: 800, yFmt: (v) => `${v}k`, valueFmt: kbtc, height: 162,
+        series: [
+          { name: 'In-place exposure (R)', color: col.wpkh, endLabel: 'In place', points: F.months.map((m, i) => ({ t: isoMonth(m), y: F.r_kbtc[i] })) },
+          { name: 'Dormant spent', color: col.p2pkh, endLabel: 'Dormant', points: F.months.map((m, i) => ({ t: isoMonth(m), y: F.x_dormant_kbtc[i] })) },
+        ],
+      });
+
+      // 2b. Exposed stock shift by format: Dec 2023 -> Nov 2026
+      const fsHost = document.getElementById('c-format-shift');
+      C.dumbbell(fsHost, {
+        aria: 'Exposed-at-rest BTC by format in December 2023 compared to November 2026: P2WPKH rose from 0.82M to 2.20M while P2PKH and P2SH fell',
+        max: 2.5, tickFmt: (v) => `${v}M`, rowH: 26, fromName: 'Dec 2023', toName: 'Nov 2026', table: false,
+        rows: D.format_shift.map((r) => ({
+          label: r.label, from: r.dec23_mbtc, to: r.nov26_mbtc, color: col[r.kind],
+          text: `${r.diff_mbtc >= 0 ? '+' : '−'}${Math.abs(r.diff_mbtc).toFixed(2)}M`,
+          fromText: mbtc(r.dec23_mbtc), toText: mbtc(r.nov26_mbtc),
+        })),
+      });
+      C.tableView(fsHost,
+        ['Format', 'Dec 2023 (M BTC)', 'Nov 2026 (M BTC)', 'Change (M BTC)'],
+        D.format_shift.map((r) => [r.full_label, r.dec23_mbtc.toFixed(2), r.nov26_mbtc.toFixed(2), `${r.diff_mbtc >= 0 ? '+' : '−'}${Math.abs(r.diff_mbtc).toFixed(2)}`]));
+
+      // 3a. Conditional survival after a first dormant year (0..8 yr)
+      const SV = D.survival;
+      C.lines(document.getElementById('c-survival'), {
+        aria: 'Value-weighted Kaplan-Meier survival curves from 0 to 8 years after a first dormant year for P2PK, P2WPKH, non-coinbase P2PK and P2WSH',
+        xNum: true, xFmt: (y) => `${y}y`, xTip: (y) => (y === 0 ? 'Year 0 (1 yr dormant)' : `Year ${y.toFixed(2)}`), xHeader: 'Years after dormant year',
+        yMin: 0, yMax: 100, yFmt: (v) => `${v}%`, valueFmt: pct1, height: 162,
+        hlines: [{ y: 50 }],
+        series: SV.series.map((s) => ({
+          name: `${s.label} (half-life ${s.half_life})`, color: col[s.kind], endLabel: s.end_label,
+          width: s.kind === 'p2pk_nocb' ? 1.6 : 2,
+          points: SV.years.map((x, i) => ({ x, y: s.pct[i] })),
+        })),
+      });
+
+      // 3b. SegWit share of transactions vs pre-SegWit share of supply (2015-01..2026-11)
+      const SG = D.segwit_gap;
+      C.lines(document.getElementById('c-segwit-gap'), {
+        aria: 'Monthly SegWit share of transactions compared to pre-SegWit share of bitcoin supply from January 2015 to November 2026',
+        yMin: 0, yMax: 100, yFmt: (v) => `${v}%`, valueFmt: pct1, height: 162,
+        vlines: [{ t: '2017-08-24', label: 'SegWit' }],
+        series: [
+          { name: 'SegWit txs', color: col.p2wsh, endLabel: 'SegWit txs', points: SG.months.map((m, i) => ({ t: isoMonth(m), y: SG.segwit_tx_pct[i] })) },
+          { name: 'Pre-SegWit supply', color: col.p2pkh, endLabel: 'Old supply', points: SG.months.map((m, i) => ({ t: isoMonth(m), y: SG.pre_segwit_supply_pct[i] })) },
+        ],
+      });
+
+      // 4a. Milestone DiD protective outflows (forest plot, log scale)
+      C.forest(document.getElementById('c-milestones'), {
+        aria: 'Difference-in-differences ratios of protective outflows around four pre-registered milestones and the joint window, with 95 percent bootstrap intervals on a log scale',
+        min: 0.15, max: 20, ticks: [0.2, 0.5, 1, 2, 5, 10],
+        leftNote: '← less protective', rightNote: 'more protective →', tooltipLabel: 'DiD ratio',
+        rows: D.milestones.map((r) => ({
+          label: r.label, strong: r.joint, est: r.ratio, lo: r.ci_lo, hi: r.ci_hi, color: col[r.kind],
+          valueText: `${r.ratio.toFixed(2)}× (${r.ci_lo.toFixed(2)}–${r.ci_hi.toFixed(2)})`,
+          note: `p = ${r.p_str}${r.joint ? ' (not in Holm family)' : `, Holm p = ${r.holm_str}`}; MDE +${r.mde_pct.toLocaleString('en-US')}%`,
+          tableRow: [r.label, `${r.ratio.toFixed(2)}×`, `${r.ci_lo.toFixed(2)}–${r.ci_hi.toFixed(2)}`, r.p_str, r.holm_str, `+${r.mde_pct.toLocaleString('en-US')}%`],
+        })),
+        tableHeaders: ['Milestone and class', 'Ratio', '95% CI', 'p', 'Holm p', 'MDE (80% power)'],
+      });
+
+      // 4b. Dormant P2TR exits destination split (stack100)
+      C.stack100(document.getElementById('c-p2tr-dest'), {
+        aria: 'Destination breakdown of dormant Taproot exits before and after the BIP 361 merge: fresh hash-based, already-public hash-based, and Taproot',
+        cohortLabel: 'Period', unit: 'BTC',
+        rows: D.p2tr_exits.map((r) => ({
+          label: `${r.label}: ${r.total_btc.toLocaleString('en-US')} BTC`,
+          parts: [
+            { name: 'Fresh hash-based (protected)', short: 'fresh', value: r.fresh_hash_btc, valueText: btc0(r.fresh_hash_btc), color: col.p2wsh },
+            { name: 'Already-public hash-based', short: 'reused hash', value: r.reused_hash_btc, valueText: btc0(r.reused_hash_btc), color: col.wpkh },
+            { name: 'Taproot / P2TR', short: 'P2TR', value: r.p2tr_btc, valueText: btc0(r.p2tr_btc), color: col.p2tr },
+          ],
+        })),
+      });
+
+      // 5a. December 1-13 daily exposed share (numeric day axis)
+      const PC = D.postcut_daily;
+      const decLabel = (d) => (d === 0 ? '30 Nov' : `${d} Dec`);
+      const decFull = (d) => (d === 0 ? '30 Nov 2026' : `${d} Dec 2026`);
+      const pcHost = document.getElementById('c-dec-daily');
+      C.lines(pcHost, {
+        aria: 'Daily exposed share of bitcoin supply from 30 November to 13 December 2026, falling from 35.96 percent to 31.59 percent',
+        xNum: true, xFmt: decLabel, xTip: decFull, xHeader: 'Date',
+        yMin: 30, yMax: 37, yFmt: (v) => `${v}%`, valueFmt: pct2, height: 162, table: false,
+        vlines: [{ t: 2, label: 'NSA' }, { t: 10, label: 'HW alert' }],
+        series: [
+          { name: 'Exposed share', color: col.wpkh, endLabel: '31.59%', points: PC.days.map((_, i) => ({ x: i, y: PC.exposed_share_pct[i] })) },
+        ],
+      });
+      C.tableView(pcHost,
+        ['Date', 'Exposed share', 'Exposed (M BTC)', 'Dormant exposed (M BTC)'],
+        PC.days.map((d, i) => [decFull(i), pct2(PC.exposed_share_pct[i]), PC.exposed_mbtc[i].toFixed(2), PC.dormant_mbtc[i].toFixed(2)]));
+
+      // 5b. December net drop by format (hbars)
+      C.hbars(document.getElementById('c-dec-drop'), {
+        aria: 'Net decline in exposed-at-rest BTC from 30 November to 13 December 2026 by output format: P2SH 561,705 BTC, P2PKH 179,198 BTC, P2TR 48,564 BTC, P2WPKH 43,136 BTC, P2WSH 25,422 BTC, P2PK 20,250 BTC',
+        max: 620000, tickFmt: (v) => (v === 0 ? '0' : `${Math.round(v / 1000)}k`), barH: 16, rowH: 25,
+        tableHeaders: ['Format', 'Drop (30 Nov – 13 Dec)'],
+        rows: D.postcut_drop_by_format.map((r) => ({
+          label: r.label.split(' ')[0], value: r.drop_btc, color: col[r.kind],
+          valueText: `${r.drop_btc.toLocaleString('en-US')} BTC`,
+          note: `${r.label}: ${r.share_of_drop_pct.toFixed(1)}% of the 878,277 BTC drop`,
+          strong: r.id === 'p2sh',
+        })),
+      });
+    })();
+  </script>
+</body>
+</html>
