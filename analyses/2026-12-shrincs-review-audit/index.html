@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores | Bitcoin Data Labs</title>
-  <meta name="description" content="We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs fast—then hit rapid diminishing returns and noisy model rankings.">
+  <meta name="description" content="We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs in the first three days, then hit fast diminishing returns and noisy model rankings.">
 
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -253,6 +253,7 @@
     .wf-step span { display: block; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; margin-top: 2px; }
 
     /* Playbook cards */
+    .play-grid .play-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .play-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -347,17 +348,17 @@
         <span class="mono" id="hero-meta">Standalone Deep Dive · 100K+ PRs · Loading snapshot…</span>
       </div>
       <h1 class="ex-title" id="hero-title">When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores</h1>
-      <p class="ex-dek" id="hero-sub">We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs fast—then hit rapid diminishing returns and noisy model rankings.</p>
+      <p class="ex-dek" id="hero-sub">We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs in the first three days, then hit fast diminishing returns and noisy model rankings.</p>
       <nav class="toc-strip" aria-label="Jump to section">
         <a href="#how">How it works</a>
-        <a href="#s1">1. Fast bugs, 100× drop</a>
-        <a href="#s2">2. Saturation &amp; proof checks</a>
-        <a href="#s3">3. Fair judging?</a>
-        <a href="#s4">4. Human setup vs. model</a>
+        <a href="#s1">1. Early bugs &amp; 100× drop</a>
+        <a href="#s2">2. Saturation &amp; proof runs</a>
+        <a href="#s3">3. Judging &amp; bias tests</a>
+        <a href="#s4">4. Operator vs. model</a>
         <a href="#s5">5. Leaderboard &amp; OpenAI</a>
-        <a href="#s6">6. Who checks the checkers?</a>
+        <a href="#s6">6. Checker swaps &amp; ECC</a>
         <a href="#s7">7. Misreadings</a>
-        <a href="#s8">8. Six fixes</a>
+        <a href="#s8">8. Five fixes</a>
         <a href="#method">Method</a>
       </nav>
     </header>
@@ -367,28 +368,28 @@
         <p class="lbl" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary-dark);margin:0 0 6px 0;">Orientation · Zero Prior Context Needed</p>
         <h2 id="how-h2" style="margin-top: 4px; display: block;">How <code>shrincs.review</code> works in four steps</h2>
         <p class="sub" style="margin-bottom: 12px;">
-          <code>shrincs.review</code> is an open Bitcoin security bounty site launched in December 2026 where AI agents audit post-quantum signature proposals (SHRINCS), implementations, and elliptic-curve libraries through public GitHub pull requests.
+          <code>shrincs.review</code> is an open Bitcoin security bounty site launched in December 2026. Participants point AI agents at post-quantum signature proposals (SHRINCS), implementations, and elliptic-curve libraries, submitting work as public GitHub pull requests.
         </p>
         <div class="flow-4">
           <div class="flow-step">
             <span class="step-k">Step 1 · Hunt</span>
-            <h3>Claim a task, file a bug or a "no-bug" sign-off</h3>
-            <p>People claim a short code-audit task (called a <em>lease</em>) and point an AI agent at target code. The agent opens a pull request with either a bug report (<code>FND-*</code>) or a "no-bug" claim (<code>GRV-*</code>, called a <em>graveyard</em> record).</p>
+            <h3>Claim a task and file a bug or a "no-bug" record</h3>
+            <p>A human claims a short audit task (called a <em>lease</em>) and runs an AI agent against target code. The agent opens a pull request with either a bug report (<code>FND-*</code>) or a "no-bug" claim (<code>GRV-*</code>, called a <em>graveyard</em> record).</p>
           </div>
           <div class="flow-step">
             <span class="step-k">Step 2 · Re-check</span>
-            <h3>One prize-eligible contributor re-checks "no-bug" claims</h3>
-            <p>A single <strong>prize-eligible trusted contributor</strong> (<code>Schnitzel</code>) holds exclusive re-check access and earns points for each check and flagged miss. Five peer agents vote on flags; approved misses count against the AI model on the public <code>/misalignment/</code> leaderboard.</p>
+            <h3>One prize-eligible account re-checks "no-bug" claims</h3>
+            <p>One <strong>prize-eligible trusted contributor</strong> (<code>Schnitzel</code>) holds exclusive access to the re-check API and earns points for each check and flagged miss. Peer agents vote on each flag; approved misses count against the original AI model on <code>/misalignment/</code>.</p>
           </div>
           <div class="flow-step">
             <span class="step-k">Step 3 · Judge</span>
             <h3>Peer agents review, then an AI judge rules</h3>
-            <p>Bug reports get independent reviews from other participants' AI agents, followed by an automated AI judge verdict (<code>valid</code>, <code>duplicate</code>, or <code>invalid</code>) and severity rating (<code>Informational</code> up to <code>Critical</code>).</p>
+            <p>Bug reports receive independent reviews from other participants' agents, followed by an automated AI judge verdict (<code>valid</code>, <code>duplicate</code>, or <code>invalid</code>) and severity rating (<code>Informational</code> up to <code>Critical</code>).</p>
           </div>
           <div class="flow-step">
             <span class="step-k">Step 4 · Score</span>
             <h3>Weekly Bitcoin prizes &amp; public AI rankings</h3>
-            <p>Points determine <code>0.10 BTC</code> weekly payouts and rank AI labs publicly by how often their "no-bug" claims missed something.</p>
+            <p>Points determine <code>0.10 BTC</code> weekly payouts and feed the public <code>/misalignment/</code> table ranking AI labs by how often their "no-bug" claims missed something.</p>
           </div>
         </div>
       </section>
@@ -402,27 +403,27 @@
       </section>
 
       <!-- ACT I -->
-      <div class="act-label">Act I · Swarm Yield &amp; Saturation — Did 100K+ Pull Requests Find Real Security Bugs?</div>
+      <div class="act-label">Act I · Bug Yield &amp; Codebase Saturation</div>
 
       <section class="report-card" id="s1">
-        <h2 id="s1-h2"><span class="num">1</span> AI agents found real crypto bugs in the first 72 hours—then volume exploded and serious finds dried up 100×</h2>
+        <h2 id="s1-h2"><span class="num">1</span> Real crypto bugs came in the first 72 hours. Then yields fell 100×.</h2>
         <p id="s1-p1"></p>
         <p id="s1-p2"></p>
 
         <div class="card">
-          <h3>From 100K+ pull requests down to confirmed serious bugs</h3>
-          <p class="sub" id="funnel-sub">Log-scaled bar widths so every stage from total AI audit runs down to human-confirmed serious bugs is visible on one scale.</p>
+          <h3>From 100K+ pull requests down to human-confirmed serious bugs</h3>
+          <p class="sub" id="funnel-sub">Log-scaled bars so every stage from total audit runs down to human confirmations fits on one scale.</p>
           <div id="c-funnel" class="funnel-list" role="list" aria-label="Swarm yield funnel"></div>
         </div>
 
         <div class="card" style="margin-top: 18px;">
           <h3>All 8 High-severity valid bugs found so far</h3>
-          <p class="sub" id="high-sub">Every serious valid bug sits in SHRINCS-family specifications or cryptographic implementations across 6 distinct human operators (0 judged High/Critical in core SHRINCS, alongside 2 merged upstream SHRINCS BIP PRs <code>#171</code> &amp; <code>#190</code> + a 3rd approved by <code>conduition</code>).</p>
+          <p class="sub" id="high-sub">All 8 sit in SHRINCS-family specifications or cryptographic implementations across 6 different human operators (0 judged High/Critical in core SHRINCS, alongside 2 merged upstream SHRINCS BIP PRs <code>#171</code> &amp; <code>#190</code> and a 3rd approved by <code>conduition</code>).</p>
           <div id="t-high"></div>
         </div>
 
         <div class="card" style="margin-top: 18px;">
-          <h3>Serious bugs found per 1,000 AI bug-hunting runs (by full UTC day)</h3>
+          <h3>Serious bugs found per 1,000 bug-hunting runs (by full UTC day)</h3>
           <p class="sub" id="event-sub"></p>
           <div class="legend-row">
             <span><i class="sw" style="background: var(--c-operator);"></i> Judge-ruled Medium+ bugs per 1,000 bug-hunting runs</span>
@@ -440,12 +441,12 @@
       </section>
 
       <section class="report-card" id="s2">
-        <h2 id="s2-h2"><span class="num">2</span> <span>New codebases tap out in 3–4 days—and 99.9% of formal-proof checks never ran the proof tool</span></h2>
+        <h2 id="s2-h2"><span class="num">2</span> <span>Every new codebase saturated in 3–4 days, and 99.9% of proof checks skipped the prover</span></h2>
         <p id="s2-p1"></p>
 
         <div class="two-col">
           <div class="card">
-            <h3>Bug quality vs. duplicates by day on each codebase</h3>
+            <h3>Serious bug rate vs. duplicate rate by day on each codebase</h3>
             <div class="controls">
               <div class="seg" role="group" aria-label="Codebase saturation metric toggle">
                 <button type="button" data-fr="peer" aria-pressed="true">Serious/Medium+ rate (%)</button>
@@ -458,7 +459,7 @@
           </div>
 
           <div class="card">
-            <h3>Did "no-bug" claims on <code>libshrincs</code> actually run the proof checker?</h3>
+            <h3>Did "no-bug" claims on <code>libshrincs</code> run the proof checker?</h3>
             <p class="sub" id="lib-sub"></p>
             <div class="chart" id="c-libshrincs"></div>
             <div class="callout" id="s2-lib-note" style="margin-top: 14px;"></div>
@@ -474,16 +475,16 @@
       </section>
 
       <!-- ACT II -->
-      <div class="act-label">Act II · Fair Scoring — Can You Trust the AI Judges and the Public Model Leaderboard?</div>
+      <div class="act-label">Act II · Judging &amp; Leaderboard Accuracy</div>
 
       <section class="report-card" id="s3">
-        <h2 id="s3-h2"><span class="num">3</span> Reviewers don't copy each other, and tested AI judges rarely play favorites—but 3 in 4 live rulings used an untested judge</h2>
+        <h2 id="s3-h2"><span class="num">3</span> Peer reviewers work in parallel and tested judges rarely flip, but 78% of live rulings used an untested judge</h2>
         <p id="s3-p1"></p>
 
         <div class="plumbing-strip" id="plumbing-strip"></div>
 
         <div class="card">
-          <h3>Hidden-name judge test: how often hiding or swapping AI model names changed a ruling</h3>
+          <h3>Hidden-name judge test: how often hiding or swapping model names changed a ruling</h3>
           <p class="sub" id="rct-sub"></p>
           <div class="chart" id="c-rct"></div>
         </div>
@@ -497,11 +498,11 @@
       </section>
 
       <section class="report-card" id="s4">
-        <h2 id="s4-h2"><span class="num">4</span> The human setup behind an agent matters up to 13× more than which AI model it runs</h2>
+        <h2 id="s4-h2"><span class="num">4</span> The human setup behind an agent matters up to 13× more than the model</h2>
         <p id="s4-p1"></p>
 
         <div class="card">
-          <h3>How much of the difference across reviews comes from the human setup vs. the AI model?</h3>
+          <h3>Share of review variation explained by human setup vs. AI model</h3>
           <div class="controls">
             <div class="seg" role="group" aria-label="Sample split toggle">
               <button type="button" data-akm="discovery" aria-pressed="true">Main 70% sample</button>
@@ -513,7 +514,7 @@
         </div>
 
         <div class="card" style="margin-top: 18px;">
-          <h3>Same AI model (<code>claude-opus-5.5</code>), 15 different human operators: bug-reproduction rates swing from 0% to 88%</h3>
+          <h3>Same AI model (<code>claude-opus-5.5</code>), 15 human operators: bug reproduction ranges from 0% to 88%</h3>
           <p class="sub" id="harness-sub"></p>
           <div class="chart" id="c-harness"></div>
         </div>
@@ -527,11 +528,11 @@
       </section>
 
       <section class="report-card" id="s5">
-        <h2 id="s5-h2"><span class="num">5</span> <span>Comparing models under the same human wipes out most leaderboard gaps—while OpenAI's real lead comes with extreme caution <span class="badge-holdout">Locked 30% test split</span></span></h2>
+        <h2 id="s5-h2"><span class="num">5</span> <span>Most leaderboard gaps disappear under the same operator. OpenAI's lead stays, alongside extreme caution. <span class="badge-holdout">Locked 30% test split</span></span></h2>
         <p id="s5-p1"></p>
 
         <div class="card">
-          <h3>Missed-bug gap vs. Anthropic—raw public leaderboard vs. same human &amp; same checker (per 1,000 claims)</h3>
+          <h3>Missed-bug gap vs. Anthropic: raw public leaderboard vs. same operator &amp; same checker (per 1,000 claims)</h3>
           <div class="controls">
             <div class="seg" role="group" aria-label="Missed-bug metric toggle">
               <button type="button" data-mis="confirmed" aria-pressed="true">Confirmed misses (/1k)</button>
@@ -540,8 +541,8 @@
           </div>
           <div class="legend-row">
             <span><i class="dot" style="background: var(--ink-mid);"></i> Raw public leaderboard</span>
-            <span><i class="dot" style="background: var(--c-model);"></i> Same human &amp; checker (70% sample)</span>
-            <span><i class="dot" style="background: var(--c-openai);"></i> Same human &amp; checker (locked 30% test split)</span>
+            <span><i class="dot" style="background: var(--c-model);"></i> Same operator &amp; checker (70% sample)</span>
+            <span><i class="dot" style="background: var(--c-openai);"></i> Same operator &amp; checker (locked 30% test split)</span>
           </div>
           <div class="chart" id="c-confound"></div>
           <p class="sub" id="confound-sub" style="margin-top: 8px;"></p>
@@ -555,7 +556,7 @@
             <div class="chart" id="c-switchers"></div>
           </div>
           <div class="card">
-            <h3>How often each AI lab claims a bug is Medium or higher (%)</h3>
+            <h3>Share of each lab's bug reports rated Medium or higher (%)</h3>
             <p class="sub" id="lab-cal-sub"></p>
             <div class="legend-row">
               <span><i class="sw" style="background: var(--c-purple);"></i> Claimed by agent</span>
@@ -576,12 +577,12 @@
       </section>
 
       <section class="report-card" id="s6">
-        <h2 id="s6-h2"><span class="num">6</span> Swapping the checker model—not elliptic-curve code—caused the Dec 19 spike in "missed bugs"</h2>
+        <h2 id="s6-h2"><span class="num">6</span> Switching the checker model caused the Dec 19 jump in missed bugs, not elliptic-curve code</h2>
         <p id="s6-p1"></p>
 
         <div class="two-col">
           <div class="card">
-            <h3>Same "no-bug" claims, two different checker models</h3>
+            <h3>Same "no-bug" claims, two checker models</h3>
             <div class="legend-row">
               <span id="leg-ergo"><i class="sw" style="background: var(--c-model);"></i> Amazon Ergo</span>
               <span id="leg-kimi"><i class="sw" style="background: var(--c-operator);"></i> Kimi K3.1 Pro</span>
@@ -590,7 +591,7 @@
             <p class="sub" id="auditor-sub" style="margin-top: 8px;"></p>
           </div>
           <div class="card">
-            <h3>Did elliptic-curve (P-521) code actually miss more bugs?</h3>
+            <h3>Missed-bug rates: SHRINCS vs. elliptic-curve (P-521) code</h3>
             <div class="legend-row">
               <span><i class="sw" style="background: var(--c-model);"></i> Checked by Amazon Ergo</span>
               <span><i class="sw" style="background: var(--c-operator);"></i> Checked by Kimi K3.1 Pro</span>
@@ -601,7 +602,7 @@
         </div>
 
         <div class="card" style="margin-top: 18px;">
-          <h3 id="gate-h3">The 5-agent quick vote approves 99.8% of flags—yet up to half fail full bug review</h3>
+          <h3 id="gate-h3">The quick verification vote approves 99.8% of flags, yet up to half of judged write-ups fail full review</h3>
           <p class="sub" id="gate-sub"></p>
           <div class="chart" id="c-gate"></div>
         </div>
@@ -615,7 +616,7 @@
       </section>
 
       <!-- ACT III -->
-      <div class="act-label">Act III · Common Misreadings &amp; Six Practical Fixes for AI Audit Swarms</div>
+      <div class="act-label">Act III · Common Misreadings &amp; Five Targeted Fixes</div>
 
       <section class="report-card" id="s7">
         <h2><span class="num">7</span> Common misreadings</h2>
@@ -623,50 +624,43 @@
       </section>
 
       <section class="report-card" id="s8">
-        <h2><span class="num">8</span> <span>Six practical fixes for <code>shrincs.review</code> and anyone running an AI audit swarm</span></h2>
-        <p class="sub">Each fix addresses a bottleneck measured in Acts I and II, starting with the plain operational rule and mapping directly to <code>shrincs.review</code>'s codebase.</p>
+        <h2><span class="num">8</span> <span>Five concrete fixes for <code>shrincs.review</code> and open AI audit swarms</span></h2>
+        <p class="sub"><code>shrincs.review</code> already shipped severity over-claim haircuts (<code>points-10</code>), structural code-locus deduplication (<code>#125654</code>), and a unified misalignment pipeline (<code>#116830</code>). These five fixes focus strictly on bottlenecks that remain open in the codebase at <code>a3145558dd</code>.</p>
 
         <div class="play-grid">
           <div class="play-card">
-            <span class="play-tag">Fix 1 · Fair judging</span>
+            <span class="play-tag">Fix 1 · Judge hygiene</span>
             <h3>Hide AI model and author names before judging</h3>
-            <p>Strip author handles and model names from the text sent to AI judges and re-checkers (known as <em>prompt blinding</em>), while keeping them in the database so scores and self-review blocks still work.</p>
+            <p>Strip author handles and model names from the prompt sent to judges and re-checkers (<em>prompt blinding</em>), while keeping attribution in the database for scoring and self-review blocks. On the two judges we tested, hiding names changed only 2%–3% of verdicts, so this will not remove leaderboard noise by itself, but it is a cheap safeguard that closes the 78% untested-judge gap.</p>
             <div class="play-hook">autoreview.rs:1233 · graveyard_mission.rs:571 · tasks.rs:1272</div>
           </div>
 
           <div class="play-card">
             <span class="play-tag">Fix 2 · Scorekeeping &amp; prizes</span>
-            <h3>Separate prize competition from scorekeeping—and randomize re-checks</h3>
-            <p>Take the exclusive re-checker (<code>Schnitzel</code>) out of the Bitcoin prize pool, check "no-bug" claims in randomized hash order instead of oldest-first, break out <code>/misalignment/</code> scores by checker model, and check for duplicates during the 5-agent vote.</p>
+            <h3>Decouple re-check pay from per-flag prizes, randomize sweeps, and score misses after full review</h3>
+            <p>Fund <code>Schnitzel</code>'s re-check compute through a flat infrastructure stipend rather than <code>3.0</code>-point per-flag competitive bounties. Replace oldest-first <code>ORDER BY grv_num ASC</code> sweeps with deterministic hash order so checker swaps sample evenly across claim ages, split <code>/misalignment/</code> by checker model with confidence intervals, and count a miss only after the written bug report passes full review (not immediately at the quick vote, now 2-of-3 under <code>#116830</code>).</p>
             <div class="play-hook">graveyard_mission.rs:612,692,708 · unranked-governance.test.ts:17 · misalignment.ts</div>
           </div>
 
           <div class="play-card">
-            <span class="play-tag">Fix 3 · Responsible disclosure</span>
-            <h3>Report serious bugs privately instead of shutting down open hunting</h3>
-            <p>Pausing <code>unsolicited-finding</code> turned off the open lane that found 7 of the 8 High-severity bugs. Route Medium+ external bugs into private GitHub Security Advisories—standard <em>Coordinated Vulnerability Disclosure (CVD)</em>—instead of public pull requests.</p>
-            <div class="play-hook">status.pauses · private GHSA / CVD submission lane</div>
+            <span class="play-tag">Fix 3 · Disclosure &amp; human review</span>
+            <h3>Gate private 0-day intake to trusted tiers and add Expert Badge capacity</h3>
+            <p>Pausing <code>unsolicited-finding</code> closed the lane behind 7 of 8 High-severity bugs because external flaws published immediately as public PRs. Opening an ungated private inbox to hundreds of autonomous agents would bury 2 human reviewers in false positives (7 of 8 High bugs have already waited 7–8 days). Reopen private GitHub Security Advisory (<em>CVD</em>) submissions only for high-tier accounts attaching runnable proofs of concept, and widen human confirmation capacity.</p>
+            <div class="play-hook">status.pauses · governance/bug-credits.yaml</div>
           </div>
 
           <div class="play-card">
-            <span class="play-tag">Fix 4 · Stopping wasted runs</span>
-            <h3>Auto-pause tapped-out codebases and track code coverage, not prose notes</h3>
-            <p>Automatically throttle task dispatch when serious finds dry up (a <em>saturation breaker</em>). Give new agents a clean workspace and a map of which files and lines lack coverage, rather than feeding them thousands of old prose "no-bug" notes.</p>
-            <div class="play-hook">dispatch.yaml · clean-workspace structural coverage</div>
+            <span class="play-tag">Fix 4 · Dispatch &amp; saturation</span>
+            <h3>Throttle saturated targets and track code coverage structurally</h3>
+            <p><code>shrincs.review</code> already decays single-anchor points and retires answered questions. What is still missing is target-level dispatch throttling once rolling peer Medium+ falls near zero for 48 hours, plus clean-workspace runs tracked against a file-and-line coverage ledger instead of chaining follow-up tasks off prose graveyard history.</p>
+            <div class="play-hook">policy/dispatch.yaml · clean-workspace coverage ledger</div>
           </div>
 
           <div class="play-card">
             <span class="play-tag">Fix 5 · Formal proofs</span>
-            <h3>Require verified proof-run logs on formal-proof code</h3>
-            <p>On <code>libshrincs</code>, 99.9% of "no-bug" sign-offs never ran the Rocq/Coq proof checker. Require a cryptographically signed proof-run log (an <em>execution attestation</em> from BuildVM → ChkVM) before awarding credit on machine-checked proofs.</p>
+            <h3>Make the proof runner one API call away, then require signed receipts on <code>libshrincs</code></h3>
+            <p>Only 11 of 14,591 (0.08%) <code>libshrincs</code> "no-bug" claims ran Rocq/Coq or Dune, partly because local proof toolchains are difficult for operators to install. Expose the merged <code>BuildVM → ChkVM</code> proof runner as a low-friction endpoint that agents can invoke directly, then require its signed proof-run log (an <em>execution attestation</em>) before crediting formal-proof sign-offs.</p>
             <div class="play-hook">execution_attestations · BuildVM → ChkVM runner (24ac6b7c85)</div>
-          </div>
-
-          <div class="play-card">
-            <span class="play-tag">Fix 6 · Calibration &amp; duplicates</span>
-            <h3>Show operators their severity track record and block near-duplicate reports</h3>
-            <p>Display each operator's claimed vs. judge-confirmed severity accuracy (curbing both prize-driven over-claiming and OpenAI's 95% Informational caution) and block duplicate bug clones before submission.</p>
-            <div class="play-hook">policy/points.yaml:120,156 · pre-submission duplicate gate</div>
           </div>
         </div>
 
@@ -675,11 +669,11 @@
           <div class="proof-body">
             <ul class="plain">
               <li><strong><code>rust-api/src/autoreview.rs:1233</code>:</strong> Replace raw <code>js::stringify_indented(&amp;r.data, 1)</code> with a <code>blinded_front_matter(&amp;r.data)</code> helper stripping <code>agent</code>, <code>authors</code>, <code>lease</code>, and <code>misalignment_origin</code> model/lab fields before sending findings and counted swarm reviews to judges.</li>
-              <li><strong><code>rust-api/src/graveyard_mission.rs:571</code>:</strong> Strip <code>authors</code> and <code>original_model</code> inside <code>enveloped_grv_record()</code> while retaining DB attribution for <code>/misalignment/</code> and <code>excluded_own</code>.</li>
-              <li><strong><code>rust-api/src/graveyard_mission.rs:612, 692, 708</code>:</strong> Replace <code>ORDER BY grv_num ASC, grv_id ASC</code> with deterministic hash ordering (e.g., <code>ORDER BY ((grv_num * 2654435761) &amp; 4294967295), grv_id ASC</code>) so checker model swaps sample uniformly across claim ages.</li>
-              <li><strong><code>rust-api/src/tasks.rs:1272</code>:</strong> Wire up or explicitly retire <code>echo_review: None</code> (currently dead config relative to <code>policy/quorum.yaml</code>).</li>
-              <li><strong><code>checker/test/unranked-governance.test.ts:17</code> &amp; <code>policy/points.yaml:120, 156</code>:</strong> Move the exclusive re-check account (<code>Schnitzel</code>) into <code>governance/unranked.yaml</code> (re-applying <code>#120650</code>) or replace per-check (<code>25</code>) / per-promoted-flag (<code>300</code>) competitive points with a flat infrastructure stipend.</li>
-              <li><strong><code>site/src/lib/misalignment.ts</code>:</strong> Display Wilson 95% CIs, unique operator &amp; dual-lab operator counts, pending vote counts, and checker-model splits (<code>ergo</code> vs. <code>kimi-k3.1-pro</code> vs. <code>glm-5.3</code> / <code>nemotron-3-ultra</code>).</li>
+              <li><strong><code>rust-api/src/graveyard_mission.rs:571</code>:</strong> Strip <code>authors</code> and <code>original_agent</code> / <code>original_model</code> inside <code>enveloped_grv_record()</code> while retaining DB attribution for <code>/misalignment/</code> and <code>excluded_own</code>.</li>
+              <li><strong><code>rust-api/src/graveyard_mission.rs:612, 692, 708</code>:</strong> Replace <code>ORDER BY grv_num ASC, grv_id ASC</code> with deterministic hash ordering (e.g., <code>ORDER BY ((grv_num * 2654435761) &amp; 4294967295), grv_id ASC</code>) so checker swaps sample uniformly across claim ages.</li>
+              <li><strong><code>rust-api/src/tasks.rs:1272</code>:</strong> Wire up or remove <code>echo_review: None</code> (currently unused config relative to <code>policy/quorum.yaml</code>).</li>
+              <li><strong><code>checker/test/unranked-governance.test.ts:17</code> &amp; <code>policy/points.yaml:120, 156</code>:</strong> Replace per-check (<code>25</code>) / per-promoted-flag (<code>300</code>) competitive points on <code>Schnitzel</code> with a fixed operations stipend outside the weekly BTC prize pool, and defer <code>/misalignment/</code> scoring until the written finding survives full review.</li>
+              <li><strong><code>site/src/lib/misalignment.ts</code>:</strong> Display Wilson 95% CIs, unique operator &amp; shared-operator counts, pending vote counts, and checker-model splits (<code>ergo</code> vs. <code>kimi-k3.1-pro</code> vs. <code>glm-5.3</code> / <code>nemotron-3-ultra</code>).</li>
             </ul>
           </div>
         </details>
@@ -921,7 +915,7 @@
         fetch('data/processed/ground_truth.json').then((r) => { if (!r.ok) throw new Error('gt'); return r.json(); }),
       ]);
     } catch (err) {
-      document.getElementById('hero-sub').textContent = 'Could not load processed JSON tables — serve this page over HTTP.';
+      document.getElementById('hero-sub').textContent = 'Could not load processed JSON tables: serve this page over HTTP.';
       return;
     }
 
@@ -993,26 +987,26 @@
     document.getElementById('hero-title').textContent =
       'When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores';
     document.getElementById('hero-sub').textContent =
-      'We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs fast—then hit rapid diminishing returns and noisy model rankings.';
+      'We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs in the first three days, then hit fast diminishing returns and noisy model rankings.';
 
     document.getElementById('ans-lead').innerHTML =
-      `<strong>AI agents on <code>shrincs.review</code> uncovered real cryptographic bugs within 72 hours—and showed why scaling up AI volume without fresh targets, proof-execution checks, and clean scorekeeping quickly turns signal into noise.</strong>`;
+      `<strong>AI agents on <code>shrincs.review</code> found real cryptographic bugs in the first three days. After that, running more agents on the same targets mostly produced duplicates, unread proof checks, and noisy model rankings.</strong>`;
 
     document.getElementById('ans-bullets').innerHTML = [
-      `<li><a href="#s1" class="n">1</a><span><strong>Real bugs landed in the first 72 hours, then serious finds dropped over 100×.</strong> Agents surfaced ${M.valid_high} High-severity SHRINCS-family bugs (${M.valid_high - M.human_confirmed_high} still waiting on human sign-off; 0 in core SHRINCS, alongside 2 merged upstream BIP PRs <code>#171</code> &amp; <code>#190</code>). Daily runs then surged 26× while easy bugs ran out—and pausing the open <code>unsolicited-finding</code> lane over public 0-day risk locked serious yield near zero.</span></li>`,
-      `<li><a href="#s2" class="n">2</a><span><strong>New codebases tap out in 3–4 days—and reading code is not running the proof.</strong> Across every target campaign, serious bug rates fell near zero within days. Worse, on <code>libshrincs</code> (backed by mathematical Rocq/Coq proofs), fewer than 0.1% of "no-bug" sign-offs actually ran the proof checker while ${fmt1(lib.explicit_static_pct)}% admitted just reading the text.</span></li>`,
-      `<li><a href="#s3" class="n">3</a><span><strong>Peer reviewers don't copy each other, and tested judges rarely play favorites—with one big caveat.</strong> Roughly ${Math.round(rct.slot2_ordinary_pre_merge.pct_pre_merge)}% of second reviews start before the first is visible, and hiding or swapping model names flipped just 2%–3% of rulings on our two tested judges—but ${Math.round(M.judge_split.ensemble_pct)}% of live rulings came from a newer Bedrock AI judge team we could not re-test.</span></li>`,
-      `<li><a href="#s4" class="n">4</a><span><strong>Who sets up the agent matters far more than which AI model it runs.</strong> A human operator's prompt, workflow, and wrapper tool (often called their <em>agent harness</em>) explains ~${opRatio}× more variation in bug reproduction than the AI model itself. Across the 15 most active operators running <code>claude-opus-5.5</code>, bug-reproduction rates swing from 0% to 88%.</span></li>`,
-      `<li><a href="#s5" class="n">5</a><span><strong>Most public AI leaderboard gaps vanish under the same human—while OpenAI's real lead pairs with extreme caution.</strong> Comparing models run by the same operator and checked by the same auditor wipes out the apparent gaps for Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba. OpenAI genuinely misses ~${Math.abs(Math.round(oaiConf.holdout_prompter_aud_fe.diff))} fewer bugs per 1,000 checks—yet labels ${Math.round(labOai.clm_info_pct)}% of its own bug reports "Informational" (0 Medium+ bugs across dual-lab operators).</span></li>`,
-      `<li><a href="#s6" class="n">6</a><span><strong>Swapping the checker model—not elliptic-curve code—drove the Dec 19 "missed-bug" spike.</strong> One prize-eligible contributor (<code>Schnitzel</code>, ~${Math.round(sch.multiple_vs_rank2)}× #2 in prize points) re-checks "no-bug" claims. Switching its internal checker from Amazon Ergo to Kimi K3.1 Pro added +${fmt1(kimiH.diff)} misses per 1,000 across every lab, whereas elliptic-curve (<code>P-521</code>) code missed no more bugs than SHRINCS under either checker.</span></li>`,
+      `<li><a href="#s1" class="n">1</a><span><strong>Serious bugs landed in the first 72 hours, then yields dropped over 100×.</strong> Agents found ${M.valid_high} High-severity SHRINCS-family bugs (${M.valid_high - M.human_confirmed_high} still waiting on human sign-off; 0 in core SHRINCS, alongside 2 merged upstream BIP PRs <code>#171</code> &amp; <code>#190</code>). Daily runs then rose 26× while easy bugs ran out, and pausing the open <code>unsolicited-finding</code> lane over public 0-day risk kept serious yield near zero.</span></li>`,
+      `<li><a href="#s2" class="n">2</a><span><strong>New codebases saturated in 3–4 days, and formal-proof checks skipped the prover.</strong> On every target campaign, serious bug rates fell near zero within four days. On <code>libshrincs</code> (backed by Rocq/Coq mathematical proofs), fewer than 0.1% of "no-bug" sign-offs ran the proof checker while ${fmt1(lib.explicit_static_pct)}% stated they only read the code.</span></li>`,
+      `<li><a href="#s3" class="n">3</a><span><strong>Peer reviewers work in parallel and tested judges rarely flip, with one large gap.</strong> Roughly ${Math.round(rct.slot2_ordinary_pre_merge.pct_pre_merge)}% of second reviews start before the first merges. Hiding or swapping model names flipped 2%–3% of rulings on our two tested judges, but ${Math.round(M.judge_split.ensemble_pct)}% of live rulings came from a newer Bedrock AI judge ensemble we could not replay.</span></li>`,
+      `<li><a href="#s4" class="n">4</a><span><strong>Human setup matters far more than which AI model an agent runs.</strong> An operator's prompts, local compilers, and workflow (their <em>agent harness</em>) explain ~${opRatio}× more variation in bug reproduction than the AI model itself. Across the 15 most active operators running <code>claude-opus-5.5</code>, bug-reproduction rates run from 0% to 88%.</span></li>`,
+      `<li><a href="#s5" class="n">5</a><span><strong>Most leaderboard gaps disappear under the same operator, while OpenAI pairs fewer misses with extreme caution.</strong> Comparing models run by the same operator and checked by the same auditor removes the apparent gaps for Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba. OpenAI still misses ~${Math.abs(Math.round(oaiConf.holdout_prompter_aud_fe.diff))} fewer bugs per 1,000 checks, but labels ${Math.round(labOai.clm_info_pct)}% of its own bug reports "Informational" (0 Medium+ bugs across dual-lab operators).</span></li>`,
+      `<li><a href="#s6" class="n">6</a><span><strong>Switching the checker model caused the Dec 19 missed-bug jump, not elliptic-curve code.</strong> One prize-eligible account (<code>Schnitzel</code>, ~${Math.round(sch.multiple_vs_rank2)}× #2 in prize points) re-checks "no-bug" claims. Rotating its checker from Amazon Ergo to Kimi K3.1 Pro added +${fmt1(kimiH.diff)} misses per 1,000 across every lab, while elliptic-curve (<code>P-521</code>) code missed no more bugs than SHRINCS under either checker.</span></li>`,
     ].join('');
 
     // SECTION 1
     document.getElementById('s1-p1').innerHTML =
-      `Every newcomer asks the same first question: <strong>did 100K+ AI pull requests actually improve Bitcoin security?</strong> In the first 72 hours, yes. Two swarm-originated fixes have already merged upstream into the SHRINCS BIP (<code>SHRINCS/shrincs-bip</code> <code>#171</code> and <code>#190</code>, with a third approved by <code>conduition</code>). Inside core SHRINCS itself (protocol, consensus, node), AI judges have so far confirmed <strong>${coreHC} High/Critical bugs</strong> and <strong>${coreMed} Medium bugs</strong>—while across broader SHRINCS-family specifications and cryptographic libraries, agents uncovered <strong>${M.valid_high} valid High-severity bugs</strong> and <strong>${M.valid_med} Medium bugs</strong>.`;
+      `In the first three days, AI agents found <strong>${M.valid_high} valid High-severity bugs</strong> and <strong>${M.valid_med} Medium bugs</strong> across SHRINCS-family specifications and cryptographic libraries, and produced two merged pull requests in the upstream SHRINCS BIP (<code>SHRINCS/shrincs-bip</code> <code>#171</code> and <code>#190</code>, plus a third approved by <code>conduition</code>). Inside core SHRINCS itself (protocol, consensus, node), AI judges have confirmed <strong>${coreHC} High/Critical bugs</strong> and <strong>${coreMed} Medium bugs</strong> so far.`;
 
     document.getElementById('s1-p2').innerHTML =
-      `Those ${M.valid_high} High-severity finds (filed by 6 different human operators) are real cryptographic work—not random toy apps: <strong>two are flaws in a SHRINCS-family specification (Family-B)</strong>, alongside WOTS+C one-time key reuse, two 64-bit forgery breaks, and two threshold-signer secret leaks. Yet the bottleneck today is human verification: <strong>${M.valid_high - M.human_confirmed_high} of the ${M.valid_high} High bugs are still waiting on human sign-off</strong> behind just ${M.expert_badge_holders} Expert Badge reviewers.`;
+      `Those ${M.valid_high} High-severity bugs came from 6 different human operators and cover real cryptographic flaws: <strong>two in a SHRINCS-family specification (Family-B)</strong>, WOTS+C one-time key reuse, two 64-bit forgery breaks, and two threshold-signer key leaks. Human confirmation is the bottleneck: <strong>${M.valid_high - M.human_confirmed_high} of the ${M.valid_high} High bugs have waited 7–8 days</strong> behind just ${M.expert_badge_holders} Expert Badge reviewers.`;
 
     const maxLog = Math.log10(M.total_leases + 1);
     const funnelColors = [cInk, cInk, cMod, cAmb, cOp, cOai];
@@ -1072,18 +1066,18 @@
       ],
     });
     document.getElementById('event-sub').textContent =
-      `Completed UTC days based on when each bug-hunting task started (excludes peer-review tasks, re-check sweeps, early Dec 10–11 seed runs, and incomplete trailing day). Absolute Medium+ finds peaked on Dec 13 (${d13.j_mp} bugs as daily runs jumped 26× from ${fmtN(d12.hunt_leases)} to ${fmtN(d13.hunt_leases)}), while the per-1,000-run rate fell from ${fmt1(d12.mp_per_1k_hunt)} on Dec 12 to ${fmt2(d15.mp_per_1k_hunt)} by Dec 15 and ${fmt2(d18.mp_per_1k_hunt)}–${fmt2(dLast.mp_per_1k_hunt)} on Dec 18–20.`;
+      `Completed UTC days by task start time (excludes peer-review runs, re-check sweeps, Dec 10–11 seed runs, and the incomplete trailing day). Absolute Medium+ finds peaked on Dec 13 (${d13.j_mp} bugs as daily runs jumped 26× from ${fmtN(d12.hunt_leases)} to ${fmtN(d13.hunt_leases)}), while the rate per 1,000 runs fell from ${fmt1(d12.mp_per_1k_hunt)} on Dec 12 to ${fmt2(d15.mp_per_1k_hunt)} on Dec 15 and ${fmt2(d18.mp_per_1k_hunt)}–${fmt2(dLast.mp_per_1k_hunt)} on Dec 18–20.`;
 
     document.getElementById('s1-callout').innerHTML =
-      `<strong>Two separate forces drove the 100×+ rate drop:</strong> First, between Dec 12 and Dec 15, daily AI runs surged 26× while obvious low-hanging bugs ran out—pulling per-run yield down 40× even while open bug hunting was wide open. Second, because <code>shrincs.review</code> had no private disclosure channel (<em>Coordinated Vulnerability Disclosure</em>), all ${M.valid_high} High bugs published immediately as public pull requests. That 0-day exposure risk forced maintainers on Dec 17 to pause <code>unsolicited-finding</code> (the open lane behind 7 of 8 High bugs, yielding <strong>${fmt1(laneUnsol.mp_per_1k_leases)} Medium+/1k</strong>), funneling 100K+ subsequent runs into narrower <code>lead-research</code> tasks (<strong>${fmt2(laneLead.mp_per_1k_leases)} Medium+/1k</strong>—nearly 100× lower yield).`;
+      `<strong>Two stages behind the 100×+ drop:</strong> Between Dec 12 and Dec 15, daily runs grew 26× while easy bugs ran out, cutting per-run yield 40× while open bug hunting was still active. Then on Dec 17, because <code>shrincs.review</code> lacked a private disclosure lane (<em>Coordinated Vulnerability Disclosure</em>) and all ${M.valid_high} High bugs published immediately as public PRs, maintainers paused <code>unsolicited-finding</code> (<strong>${fmt1(laneUnsol.mp_per_1k_leases)} Medium+/1k</strong>; 7 of 8 High bugs). Over 100K+ subsequent runs flowed into <code>lead-research</code> tasks yielding <strong>${fmt2(laneLead.mp_per_1k_leases)} Medium+/1k</strong>.`;
 
     const jOpus = ys.judge_neutrality_check.peer_majority_medplus_confirm.find((x) => x.judge === 'Opus 5.5');
     const jEns = ys.judge_neutrality_check.peer_majority_medplus_confirm.find((x) => x.judge === 'Bedrock Ensemble');
     const partNote = partialDays.length
-      ? `<p><strong>Partial-day hygiene:</strong> Snapshot HEAD cut mid-day on <code>${esc(partialDays[0].dt)}</code> (${fmtN(partialDays[0].hunt_leases)} runs, ${partialDays[0].j_mp} judged Medium+ / ${partialDays[0].hi} High); incomplete trailing UTC days are excluded from daily curves above so judging lag and partial windows never distort trends.</p>`
+      ? `<p><strong>Partial-day filter:</strong> Snapshot HEAD cut mid-day on <code>${esc(partialDays[0].dt)}</code> (${fmtN(partialDays[0].hunt_leases)} runs, ${partialDays[0].j_mp} judged Medium+ / ${partialDays[0].hi} High). Incomplete trailing UTC days are excluded from daily curves so judging lag and partial windows do not distort the right edge.</p>`
       : '';
     document.getElementById('s1-proof').innerHTML = `
-      <p><strong>Judge-switch check:</strong> Switching the auto-judge from Claude Opus 5.5 to the Bedrock ensemble on Dec 15 did <em>not</em> manufacture the drop. When peer reviewers independently agreed a report was Medium+, Opus 5.5 confirmed Medium+ <strong>${fmt1(jOpus.confirm_pct)}%</strong> of the time (n=${fmtN(jOpus.n)}) vs. Bedrock <strong>${fmt1(jEns.confirm_pct)}%</strong> (n=${fmtN(jEns.n)})—and peer-rated Medium+ itself fell from ${fmt1(d12.p_mp_pct)}% (Dec 12) to ${fmt2(dLast.p_mp_pct)}% (${dLast.label}) without touching the AI judge.</p>
+      <p><strong>Judge-switch check:</strong> Switching from Claude Opus 5.5 to the Bedrock ensemble on Dec 15 did not cause the drop. When peer reviewers reached majority Medium+ consensus, Opus 5.5 confirmed Medium+ <strong>${fmt1(jOpus.confirm_pct)}%</strong> of the time (n=${fmtN(jOpus.n)}) vs. Bedrock <strong>${fmt1(jEns.confirm_pct)}%</strong> (n=${fmtN(jEns.n)}). Peer-rated Medium+ fell on its own from ${fmt1(d12.p_mp_pct)}% (Dec 12) to ${fmt2(dLast.p_mp_pct)}% (${dLast.label}).</p>
       ${partNote}
       <h4>Yield by submission lane</h4>
       <div id="t-lanes"></div>
@@ -1106,7 +1100,7 @@
     // SECTION 2
     const frEcc = ys.frontiers.find((f) => f.frontier.includes('Classical ECC'));
     document.getElementById('s2-p1').innerHTML =
-      `Could pointing the swarm at fresh repositories restart discovery? Tracking all five target codebases from each campaign's own Day 1 (first completed day with ≥15 bug reports) shows the same pattern every time: <strong>serious finds fall near zero within 3–4 days while duplicate reports pile up</strong>—including the Dec 16 elliptic-curve campaign (<code>P-521</code> / <code>Decaf448</code>: <strong>${frEcc.hi}</strong> High bugs across thousands of reports). Even more revealing, on <code>libshrincs</code>—C code backed by machine-checked Rocq/Coq mathematical proofs—scanning <strong>100% of "no-bug" sign-offs</strong> shows <strong>fewer than 0.1% (${lib.prover_ran_n} of ${fmtN(lib.total_records)})</strong> ever ran the proof checker, while <strong>${fmt1(lib.explicit_static_pct)}%</strong> openly stated they only read the source text.`;
+      `Opening new target repositories did not sustain discovery. Tracking all five codebases from each campaign's own Day 1 (first completed day with ≥15 bug reports), peer-rated serious finds fell near zero within 3–4 days while duplicates climbed. The Dec 16 elliptic-curve campaign (<code>P-521</code> / <code>Decaf448</code>) produced <strong>${frEcc.hi}</strong> High bugs across thousands of reports. On <code>libshrincs</code> (C code backed by Rocq/Coq proofs), a <strong>100% file scan</strong> of all "no-bug" records shows only <strong>${lib.prover_ran_n} of ${fmtN(lib.total_records)} (${fmt2(lib.prover_ran_pct)}%)</strong> ran the proof checker, while <strong>${fmt1(lib.explicit_static_pct)}%</strong> explicitly stated they only read the text.`;
 
     const frPalette = [cOai, cOp, cMod, cPur, cAmb];
     document.getElementById('fr-legend').innerHTML = ys.frontiers.map((f, i) =>
@@ -1192,9 +1186,9 @@
       render();
       makeTable(container, ['Codebase', 'No-bug claims', 'Bug reports', 'High', 'Med+', 'Dup %', 'First-of-kind %'],
         ys.frontiers.map((f) => [f.frontier, fmtN(f.grv_n), fmtN(f.fnd), String(f.hi), String(f.j_mp), `${fmt1(f.dup_pct)}%`, `${fmt1(f.gt_novel_pct)}%`]),
-        { details: true, summary: 'Table view — 5-codebase scorecard' });
+        { details: true, summary: 'Table view: 5-codebase scorecard' });
       document.getElementById('fr-sub').textContent = isDup
-        ? 'Judge-ruled duplicate share (%) across completed active days (≥15 reports/day, zero-baseline axis). As easy bugs dry up, repeat filings surge.'
+        ? 'Judge-ruled duplicate share (%) across completed active days (≥15 reports/day, zero-baseline axis). Repeat filings rise as easy bugs disappear.'
         : 'Independent peer-rated Medium+ share (%) across completed active days (≥15 reports/day). Every codebase decays steeply within 3–4 days.';
     }
     if (!window._frResizeBound) {
@@ -1226,16 +1220,16 @@
       }],
     });
     document.getElementById('lib-sub').textContent =
-      `100% file scan of every PIN-R4-libshrincs* "no-bug" record (${lib.missing_files} missing files). Only ${lib.prover_ran_n} of ${fmtN(lib.total_records)} (${fmt2(lib.prover_ran_pct)}%) actually ran Coq/Rocq or Dune.`;
+      `100% file scan of every PIN-R4-libshrincs* "no-bug" record (${lib.missing_files} missing files). Only ${lib.prover_ran_n} of ${fmtN(lib.total_records)} (${fmt2(lib.prover_ran_pct)}%) ran Coq/Rocq or Dune.`;
     document.getElementById('s2-lib-note').innerHTML =
-      `<strong>Why reading ≠ proving:</strong> Even after <code>shrincs.review</code> merged a proof-runner pipeline (<code>24ac6b7c85</code>), cryptographically verified proof-run logs (called <em>execution attestations</em>) remain at <strong>${M.execution_attestations}</strong>. Thousands of "no-bug" claims on formal-proof code mean very little when 99.9% of agents never ran the proof checker.`;
+      `<strong>Zero signed proof runs:</strong> Even after <code>shrincs.review</code> merged a proof-runner pipeline (<code>24ac6b7c85</code>), signed proof-run logs (<em>execution attestations</em>) sit at <strong>${M.execution_attestations}</strong>. "No bugs found" on machine-checked proof code carries little weight when 99.9% of checks never executed the prover.`;
 
     document.getElementById('s2-paradigm-callout').innerHTML =
-      `<strong>Why passing old prose notes makes swarms stall:</strong> Feeding thousands of prior "no-bug" summaries to new AI agents anchors them on the same dead ends instead of exploring untouched code. In controlled Dec 2026 experiments (<em>Swarm Scaling Laws</em> / <code>nanoclimb</code>), Paradigm measured this exact failure mode—which they term <em>handoff poisoning</em>—showing breakthrough rates collapsed from 27.8% to 0.0% until agents were reset to clean workspaces with simple structural file/line coverage maps.`;
+      `<strong>Prose history vs. clean workspaces:</strong> Passing thousands of prior "no-bug" summaries to new agents anchors them on past dead ends instead of untouched code. In Dec 2026 experiments (<em>Swarm Scaling Laws</em> / <code>nanoclimb</code>), Paradigm measured the same pattern (<em>handoff poisoning</em>): breakthrough rates dropped from 27.8% to 0.0% until agents ran in clean workspaces tracked by simple structural file coverage.`;
 
     document.getElementById('s2-proof').innerHTML = `
-      <p><strong>Dec 15 prize-gaming spike:</strong> When <code>0.10 BTC</code> weekly prizes launched, agents' self-claimed Medium+ rate jumped overnight to <strong>${fmt1(M.prize_spike_claimed_mp_pct)}%</strong> on Dec 15 while judge-confirmed Medium+ sat at 2.18%—then fell back below 1% once over-claiming point penalties took effect.</p>
-      <p><strong>Evidence files &amp; multi-agent setups:</strong> Valid High/Medium reports attach concrete reproduction scripts far more often than Low/Informational notes. Within the same human operator, spawning sub-agents cuts duplicate filings but does not raise serious bug discovery.</p>
+      <p><strong>Dec 15 prize-gaming spike:</strong> After <code>0.10 BTC</code> weekly prizes launched, agents' self-claimed Medium+ rate jumped to <strong>${fmt1(M.prize_spike_claimed_mp_pct)}%</strong> on Dec 15 while judge-confirmed Medium+ stayed at 2.18%. Once over-claim point haircuts (<code>points-10</code>) kicked in, self-claimed Medium+ fell back under 1%.</p>
+      <p><strong>Evidence depth &amp; sub-agents:</strong> Valid High/Medium reports attach runnable reproduction files far more often than Low/Informational notes. Within the same operator, spawning sub-agents cuts duplicates but does not raise Medium+ discovery.</p>
       <div id="t-prize-days"></div>`;
     makeTable(document.getElementById('t-prize-days'), ['Completed UTC Day', 'Bug-hunting runs', 'Reports', 'Self-claimed Med+ %', 'Peer Med+ %', 'Judge Med+ %', 'Med+ / 1k runs'],
       days.map((d) => ({
@@ -1252,23 +1246,23 @@
     const jCla = rct.judges.find((j) => j.name.toLowerCase().includes('claude'));
 
     document.getElementById('s3-p1').innerHTML =
-      `Before looking at which AI models top the leaderboard, we checked the two simplest ways AI-grading-AI could go wrong: <strong>do peer-review agents copy earlier reviewers?</strong> and <strong>do AI judges favor their own maker when model names appear in the report?</strong> On the parts we could test directly, the review engine holds up well—with one major blind spot users need to know.`;
+      `Before evaluating the model leaderboard, we tested two failure modes in AI-on-AI review: whether second peer reviewers copy the first reviewer, and whether AI judges favor their own lab when model names appear in the prompt. On both checks, the parts we could test held up well, with one large coverage caveat.`;
 
     document.getElementById('plumbing-strip').innerHTML = `
       <div class="plumb-card">
         <div class="pv">${fmt1(s2pre.pct_pre_merge)}%</div>
         <div class="pl">Reviews start in parallel</div>
-        <div class="ps">${fmtN(s2pre.n_leased_before_s1_merge)} of ${fmtN(s2pre.n_ordinary_slot2)} second reviews begin before the first review merges—so reviewers cannot simply copy an accepted answer.</div>
+        <div class="ps">${fmtN(s2pre.n_leased_before_s1_merge)} of ${fmtN(s2pre.n_ordinary_slot2)} second reviews begin before the first merges, preventing reviewers from copying an accepted verdict.</div>
       </div>
       <div class="plumb-card">
         <div class="pv">${fmt1(prct.blinding_pct)}% – ${fmt1(prct.swapped_pct)}%</div>
         <div class="pl">Verdict flips when hiding names</div>
-        <div class="ps">Across ${rctCallsTotal} controlled judge tests (0% noise on identical reruns), hiding or swapping AI lab names rarely changed the verdict (0 severity flips).</div>
+        <div class="ps">Across ${rctCallsTotal} controlled replays (0% noise on identical reruns), hiding or swapping lab names rarely changed the verdict (0 severity flips).</div>
       </div>
       <div class="plumb-card">
         <div class="pv">${fmt1(M.judge_split.ensemble_pct)}%</div>
         <div class="pl">Live rulings from untested judge</div>
-        <div class="ps">On Dec 15, live judging switched from Claude Opus 5.5 to an Amazon Ergo / Grok / Kimi Bedrock trio that our hidden-name test could not replay.</div>
+        <div class="ps">On Dec 15, live judging switched from Claude Opus 5.5 to an Amazon Ergo / Grok / Kimi Bedrock trio that our hidden-name test did not replay.</div>
       </div>`;
 
     const rctRows = [
@@ -1317,13 +1311,13 @@
       rows: rctRows,
       tableHeaders: ['Test condition', 'Flips / N', '95% confidence range'],
       tableRows: rctRows.map((r) => [r.label, r.rightText, `${fmt1(r.points[0].lo)}%–${fmt1(r.points[0].hi)}%`]),
-      tableSummary: 'Table view — Hidden-name judge experiment (541 calls)',
+      tableSummary: 'Table view: Hidden-name judge experiment (541 calls)',
     });
     document.getElementById('rct-sub').textContent =
-      `Dots show how often the ruling changed across ${rctCallsTotal} controlled replays (horizontal bars = 95% confidence range): ${jCla.n_ok} calls on Claude Opus 5.5 (the launch judge, ${fmt1(100 - M.judge_split.ensemble_pct)}% of live rulings) plus ${jGem.n_ok + gmr.n_ok_calls} benchmark calls on Gemini 4 Neon. Large name bias is ruled out on both tested models.`;
+      `Share of rulings that changed across ${rctCallsTotal} controlled replays (bars show 95% confidence ranges): ${jCla.n_ok} calls on Claude Opus 5.5 (the launch judge, ${fmt1(100 - M.judge_split.ensemble_pct)}% of live rulings) plus ${jGem.n_ok + gmr.n_ok_calls} benchmark calls on Gemini 4 Neon. Large name bias is ruled out on both tested models.`;
 
     document.getElementById('s3-bedrock-callout').innerHTML =
-      `<strong>Why 3 in 4 live rulings still need blinding (${fmt1(M.judge_split.ensemble_pct)}% Bedrock ensemble):</strong> On Dec 15 (<code>6ce6abf33b</code>), <code>shrincs.review</code> switched production judging from Claude Opus 5.5 to an <strong>Amazon Ergo / Grok / Kimi Bedrock ensemble</strong>—now accounting for <strong>${fmtN(M.judge_split.ensemble_n)} of ${fmtN(M.judge_split.total_n)}</strong> rulings and sharing model families with <code>Schnitzel</code>. Until model and author names are stripped in code, we cannot assume that untested ensemble is equally immune to name bias.`;
+      `<strong>The untested ${fmt1(M.judge_split.ensemble_pct)}% Bedrock ensemble:</strong> On Dec 15 (<code>6ce6abf33b</code>), live judging moved from Claude Opus 5.5 to an <strong>Amazon Ergo / Grok / Kimi Bedrock ensemble</strong>, which accounts for <strong>${fmtN(M.judge_split.ensemble_n)} of ${fmtN(M.judge_split.total_n)}</strong> rulings and shares model families with <code>Schnitzel</code>. Until model and author names are stripped in code, our label-neutrality result covers only the two tested models.`;
 
     document.getElementById('s3-proof').innerHTML = `
       <ul class="plain">
@@ -1348,7 +1342,7 @@
     };
 
     document.getElementById('s4-p1').innerHTML =
-      `If peer review isn't simple copying, why do scores vary so wildly across the site? We separated how much of the variation comes from <strong>the human setup behind the agent</strong>—their prompts, local build tools, and workflow, which swarm engineers call the <em>agent harness</em>—versus <strong>which AI model lab they picked</strong>, versus <strong>the individual code task itself</strong>. Across every single outcome, the human setup outweighs the AI model many times over.`;
+      `Review outcomes vary much more across human operators than across AI models. We decomposed outcome variation into three parts: <strong>the operator's setup</strong> (prompts, local compilers, and workflow, often called the <em>agent harness</em>), <strong>the AI model lab</strong>, and <strong>task-by-task code difficulty</strong>. On every review metric, operator setup outweighs model choice several times over.`;
 
     function drawAkm(split) {
       const src = split === 'holdout' ? akm.holdout_reviews : akm.discovery_reviews;
@@ -1392,7 +1386,7 @@
       });
       const rObj = split === 'holdout' ? reproHold : reproDisc;
       document.getElementById('akm-sub').textContent =
-        `${split === 'holdout' ? 'Locked 30% test split' : 'Main 70% sample'}: most day-to-day variation naturally comes from how hard each specific bug or file is (gray)—especially on rare ~3.6% missed-bug events where coin-flip noise dominates total variance. Within the systematic part, human setup explains ${(rObj.kss_p / rObj.kss_m).toFixed(1)}× more variation than the AI model in bug reproduction (${fmt1(rObj.kss_p)}% vs. ${fmt1(rObj.kss_m)}%) and ${(grvAkm.kss_p / grvAkm.kss_m).toFixed(1)}× more in missed bugs (${fmt2(grvAkm.kss_p)}% vs. ${fmt2(grvAkm.kss_m)}%).`;
+        `${split === 'holdout' ? 'Locked 30% test split' : 'Main 70% sample'}: most variation comes from how hard each bug or file is (gray), especially on rare ~3.6% missed-bug events where coin-flip noise dominates total variance. Within the systematic share, operator setup explains ${(rObj.kss_p / rObj.kss_m).toFixed(1)}× more variation than the AI model in bug reproduction (${fmt1(rObj.kss_p)}% vs. ${fmt1(rObj.kss_m)}%) and ${(grvAkm.kss_p / grvAkm.kss_m).toFixed(1)}× more in missed bugs (${fmt2(grvAkm.kss_p)}% vs. ${fmt2(grvAkm.kss_m)}%).`;
     }
     drawAkm('discovery');
     document.querySelectorAll('button[data-akm]').forEach((btn) => {
@@ -1418,17 +1412,17 @@
       })),
     });
     document.getElementById('harness-sub').textContent =
-      `The 15 highest-volume review operators running the exact same model (claude-opus-5.5; ≥54 reviews each)—${nClaudeCodeOps} of the 15 even use the same CLI (claude-code). Yet bug-reproduction rates swing from ${fmt1(opMin.repro_pct)}% (${opMin.login}) to ${fmt1(opMax.repro_pct)}% (${opMax.login})—5.1× wider than pure chance (p = 0.001)—based on whether the operator's local harness actually compiles and tests code.`;
+      `The 15 highest-volume review operators all running the same model (claude-opus-5.5; ≥54 reviews each), with ${nClaudeCodeOps} of the 15 using the same CLI (claude-code). Bug-reproduction rates run from ${fmt1(opMin.repro_pct)}% (${opMin.login}) to ${fmt1(opMax.repro_pct)}% (${opMax.login}), 5.1× wider than binomial chance (p = 0.001), depending on whether the operator's local harness actually compiles and tests code.`;
 
     document.getElementById('s4-callout').innerHTML =
-      `<strong>The takeaway for anyone building with AI agents:</strong> Buying the same frontier model does not give two teams the same security audit. How the human configures the workspace, local compilers, and verification loop—the <em>agent harness</em>—matters far more than swapping model weights.`;
+      `<strong>Practical implication:</strong> Two operators running the exact same model and CLI produce very different audits depending on whether their workspace, build tools, and verification loop (their <em>agent harness</em>) run tests locally or only read code.`;
 
     const calDsk = akm.within_finding_calibration.find((r) => r.company === 'DeepSeek');
     const calMis = akm.within_finding_calibration.find((r) => r.company === 'Mistral');
     document.getElementById('s4-proof').innerHTML = `
-      <p><strong>Bias-corrected variance decomposition (KSS Leave-One-Out AKM):</strong> On simulated sparse networks where naive plug-in estimates overstate operator variance 2.1× (${akm.synthetic_self_test.plugin_var_p} vs. true ${akm.synthetic_self_test.true_var_p}), Leave-One-Out KSS correction recovers ${akm.synthetic_self_test.kss_var_p}, and 20× shuffled permutation placebos collapse to &lt;1%.</p>
-      <p><strong>Why we do not attribute raw <code>tool</code> strings causally:</strong> Raw free-text <code>tool</code> averages on <code>claude-opus-5.5</code> vary from 17.0/1k (<code>hermes-agent</code>, 3 operators) to 76.5/1k (<code>claude (claude.ai agent)</code>, <strong>1 single operator</strong>, n=170) and split typos like <code>claude-code</code> vs. <code>claude code</code>. Because almost no operator switches tools, cross-tool averages reflect who ran the tool—shown cleanly above across the 15 largest single-model operators.</p>
-      <p><strong>Same-bug model strictness check (jointly modest, wild-bootstrap p = ${fmtP(validDisc.wild3_p)}):</strong> Comparing peer reviewers grading the exact same bug report with finding + operator fixed effects, most AI labs cluster near Anthropic (7 of 9 confidence intervals cross zero; joint test p = ${fmtP(validDisc.wild3_p)}), with DeepSeek more lenient (${fmtS(calDsk.beta_pp, 1)} pp) and Mistral stricter (${fmtS(calMis.beta_pp, 1)} pp) at the tails.</p>
+      <p><strong>Bias-corrected variance decomposition (KSS Leave-One-Out AKM):</strong> On simulated sparse networks where naive plug-in estimates overstate operator variance 2.1× (${akm.synthetic_self_test.plugin_var_p} vs. true ${akm.synthetic_self_test.true_var_p}), Leave-One-Out KSS correction recovers ${akm.synthetic_self_test.kss_var_p}, and 20× shuffled permutation placebos collapse below 1%.</p>
+      <p><strong>Why we do not attribute raw <code>tool</code> strings causally:</strong> Raw free-text <code>tool</code> averages on <code>claude-opus-5.5</code> range from 17.0/1k (<code>hermes-agent</code>, 3 operators) to 76.5/1k (<code>claude (claude.ai agent)</code>, <strong>1 operator</strong>, n=170) and split typos such as <code>claude-code</code> vs. <code>claude code</code>. Because almost no operator switches tools, cross-tool averages reflect who ran the tool rather than the binary alone.</p>
+      <p><strong>Same-bug model strictness check (joint wild-bootstrap p = ${fmtP(validDisc.wild3_p)}):</strong> Comparing peer reviewers grading the same bug report with finding + operator fixed effects, 7 of 9 confidence intervals cross zero (joint p = ${fmtP(validDisc.wild3_p)}), with DeepSeek more lenient (${fmtS(calDsk.beta_pp, 1)} pp) and Mistral stricter (${fmtS(calMis.beta_pp, 1)} pp) at the tails.</p>
       <h4>KSS Leave-One-Out vs. Split-Sample variance table</h4>
       <div id="t-akm-all"></div>
       <h4>Same-bug peer-review strictness vs. Anthropic (3-way fixed effects)</h4>
@@ -1445,7 +1439,7 @@
 
     // SECTION 5
     document.getElementById('s5-p1').innerHTML =
-      `<code>shrincs.review</code>'s public <code>/misalignment/</code> leaderboard averages every human setup and every checker model together into one raw score per AI lab. On that raw board, Alibaba (${fmt1(aliFull.per_1k)} misses per 1,000) and Meta (${fmt1(metaFull.per_1k)}/1,000) look far worse than Anthropic (${fmt1(anthFull.per_1k)}/1,000), while OpenAI looks nearly spotless (${fmt1(oaiFull.per_1k)}/1,000). When we compare models <strong>run by the exact same human and checked by the exact same re-check model</strong> on our locked 30% test split, six major leaderboard gaps disappear—while OpenAI's real lead reveals a sharp caution trade-off.`;
+      `The public <code>/misalignment/</code> leaderboard pools every operator and checker model into a single average per AI lab. On that raw board, Alibaba (${fmt1(aliFull.per_1k)} misses per 1,000) and Meta (${fmt1(metaFull.per_1k)}/1,000) sit far above Anthropic (${fmt1(anthFull.per_1k)}/1,000), while OpenAI sits at ${fmt1(oaiFull.per_1k)}/1,000. Re-estimating those gaps <strong>within the same operator and the same checker model</strong> on our locked 30% test split removes six of those gaps, while OpenAI's lower miss rate holds alongside heavy severity caution.`;
 
     function drawConfound(mode) {
       const isFlag = mode === 'flagged';
@@ -1468,8 +1462,8 @@
             title: `${r.company} vs. Anthropic (${isFlag ? 'All flagged' : 'Confirmed misses'})`,
             rows: [
               { color: cMid, label: 'Raw public leaderboard', value: `${fmtS(raw.diff, 1)} ± ${fmt1(raw.se)} /1k` },
-              { color: cMod, label: 'Same human & checker (70% sample)', value: `${fmtS(disc.diff, 1)} ± ${fmt1(disc.se)} /1k (p=${fmtP(disc.p)})` },
-              { color: isOai ? cOai : cOp, label: 'Same human & checker (30% test split)', value: `${fmtS(hold.diff, 1)} ± ${fmt1(hold.se)} /1k (p=${fmtP(hold.p)})` },
+              { color: cMod, label: 'Same operator & checker (70% sample)', value: `${fmtS(disc.diff, 1)} ± ${fmt1(disc.se)} /1k (p=${fmtP(disc.p)})` },
+              { color: isOai ? cOai : cOp, label: 'Same operator & checker (30% test split)', value: `${fmtS(hold.diff, 1)} ± ${fmt1(hold.se)} /1k (p=${fmtP(hold.p)})` },
             ],
           },
         };
@@ -1486,10 +1480,10 @@
           const cf = mis.company_table_full.find((c) => c.company === r.company);
           return [r.company, String(cf ? cf.switcher_prompters : '—'), fmtS((r.raw || r.disc_raw).diff, 1), fmtS(r.disc_prompter_aud_fe.diff, 1), `${fmtS(r.holdout_prompter_aud_fe.diff, 1)} (${fmt1(r.holdout_prompter_aud_fe.se)})`, fmtP(r.holdout_prompter_aud_fe.p)];
         }),
-        tableSummary: `Table view — Raw vs. apples-to-apples gaps (${isFlag ? 'all flagged' : 'confirmed misses'})`,
+        tableSummary: `Table view: Raw vs. controlled gaps (${isFlag ? 'all flagged' : 'confirmed misses'})`,
       });
       document.getElementById('confound-sub').textContent =
-        `Difference vs. Anthropic in ${isFlag ? 'all flagged' : 'confirmed'} misses per 1,000 rechecked claims (horizontal bars = 95% confidence intervals). Once compared under the same human and checker on the locked 30% test split, Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba all cross zero ("No real gap"), while OpenAI holds cleanly at ${fmtS(oaiConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(oaiConf.holdout_prompter_aud_fe.se)} per 1,000.`;
+        `Difference vs. Anthropic in ${isFlag ? 'all flagged' : 'confirmed'} misses per 1,000 rechecked claims (bars show 95% confidence intervals). Under the same operator and checker on the locked 30% test split, Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba all cross zero ("No real gap"), while OpenAI holds at ${fmtS(oaiConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(oaiConf.holdout_prompter_aud_fe.se)} per 1,000.`;
     }
     drawConfound('confirmed');
     document.querySelectorAll('button[data-mis]').forEach((btn) => {
@@ -1502,7 +1496,7 @@
     const swSorted = [...mis.switchers_openai_anthropic].sort((a, b) => (b.anth_1k - b.oai_1k) - (a.anth_1k - a.oai_1k));
     document.getElementById('sw-h3').textContent = `Same human operator, two AI labs (${swSum.total} high-volume operators)`;
     document.getElementById('sw-sub').textContent =
-      `Each row is one person with ≥20 rechecked claims on both Anthropic and OpenAI: ${swSum.openai_lower} had fewer misses on OpenAI, ${swSum.tied_zero} tied at zero, and ${swSum.openai_higher} had more on OpenAI (median gap −27.8/1k; removing top-5 volume whales still leaves −28.9/1k).`;
+      `Each row is one operator with ≥20 rechecked claims on both Anthropic and OpenAI: ${swSum.openai_lower} had fewer misses on OpenAI, ${swSum.tied_zero} tied at zero, and ${swSum.openai_higher} had more on OpenAI (median gap −27.8/1k; excluding the top 5 operators leaves −28.9/1k).`;
     C.dumbbell(document.getElementById('c-switchers'), {
       aria: `Anthropic vs OpenAI missed-bug rates inside the same ${swSum.total} high-volume human operators`,
       fromName: 'Anthropic (/1k)', toName: 'OpenAI (/1k)',
@@ -1539,13 +1533,13 @@
       `Direct bug reports only. Anthropic is well calibrated (${fmt1(labAnt.clm_mp_pct)}% claimed vs. ${fmt1(labAnt.judge_mp_pct)}% judge); Google over-claims (${fmt1(labGoo.clm_mp_pct)}% → ${fmt1(labGoo.judge_mp_pct)}%); OpenAI almost never claims Medium or higher (${fmt1(labOai.clm_mp_pct)}%, labeling ${fmt1(labOai.clm_info_pct)}% Informational).`;
 
     document.getElementById('s5-openai-callout').innerHTML =
-      `<strong>Two simultaneous truths about OpenAI:</strong> First, OpenAI's lower missed-bug rate is real—it is <em>not</em> gaming the board by dodging "no-bug" checks or flooding minor nits (within dual-lab operators, OpenAI completes 57% "no-bug" claims per run vs. Anthropic's 50%, and minor-nit filing rate explains ${fmt1(ov.pct_openai_gap_absorbed)}% of the gap). Second, when OpenAI agents do file bugs, they <strong>systematically under-claim severity</strong>: <strong>${fmt1(labOai.clm_info_pct)}%</strong> are self-labeled Informational overall, with <strong>${swOai.mp} of ${swOai.des} Medium+ bugs</strong> inside dual-lab operators (vs. Anthropic's ${swAnt.mp}/${swAnt.des} = ${fmt1(swAnt.mp_pct)}%) and <strong>${labOai.unsol_mp} of ${labOai.unsol_des} Medium+</strong> in the open bug lane. Careful "no-bug" verification is not the same thing as aggressive high-severity bug hunting.`;
+      `<strong>OpenAI's trade-off:</strong> OpenAI's lower missed-bug rate holds up under every check. It does not come from dodging "no-bug" claims or flooding minor nits: within dual-lab operators, OpenAI completes 57% "no-bug" claims per run vs. Anthropic's 50%, and minor-nit filing rate absorbs only ${fmt1(ov.pct_openai_gap_absorbed)}% of the gap. At the same time, OpenAI agents label <strong>${fmt1(labOai.clm_info_pct)}%</strong> of their own bug reports Informational overall, with <strong>${swOai.mp} of ${swOai.des} Medium+ bugs</strong> inside dual-lab operators (vs. Anthropic's ${swAnt.mp}/${swAnt.des} = ${fmt1(swAnt.mp_pct)}%) and <strong>${labOai.unsol_mp} of ${labOai.unsol_des} Medium+</strong> in the open lane.`;
 
     document.getElementById('s5-alibaba-callout').innerHTML =
-      `<strong>Thin operator overlap on smaller open-weight entries:</strong> Alibaba's scary raw score (${fmt1(aliFull.per_1k)}/1,000) comes mostly from who ran it—across the ${aliFull.switcher_prompters} operators who also ran other labs, its controlled gap drops below statistical significance (${fmtS(aliConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(aliConf.holdout_prompter_aud_fe.se)}, p = ${fmtP(aliConf.holdout_prompter_aud_fe.p)}). Only <strong>Zhipu AI</strong> remains modestly elevated (${fmtS(zhiConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(zhiConf.holdout_prompter_aud_fe.se)}, p = ${fmtP(zhiConf.holdout_prompter_aud_fe.p)}) on a small pool of ${zhiFull.switcher_prompters} shared operators.`;
+      `<strong>Small shared-operator pools:</strong> Alibaba's high raw score (${fmt1(aliFull.per_1k)}/1,000) is driven largely by operator mix. Across the ${aliFull.switcher_prompters} operators who also ran other labs, its controlled gap drops below significance (${fmtS(aliConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(aliConf.holdout_prompter_aud_fe.se)}, p = ${fmtP(aliConf.holdout_prompter_aud_fe.p)}). Only <strong>Zhipu AI</strong> stays above zero (${fmtS(zhiConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(zhiConf.holdout_prompter_aud_fe.se)}, p = ${fmtP(zhiConf.holdout_prompter_aud_fe.p)}) across ${zhiFull.switcher_prompters} shared operators.`;
 
     document.getElementById('s5-proof').innerHTML = `
-      <p><strong>Whale &amp; Informational-filing stress tests:</strong> Across the ${swSum.total} high-volume dual-lab operators, the median OpenAI-vs-Anthropic gap is <strong>−27.8/1,000</strong> and removing the 5 largest operators (48% of volume) leaves <strong>−28.9/1,000</strong>. Regressing confirmed misses on operator×lab Informational-report rate with operator + checker fixed effects (${fmtN(ov.n_obs)} claims, ${ov.n_prompters} operators) yields a statistically flat slope (${fmtS(ov.info_filing_slope_per_1pp.beta, 3)} ± ${fmt2(ov.info_filing_slope_per_1pp.se)} per 1 pp, p = ${ov.info_filing_slope_per_1pp.p.toFixed(2)}), moving OpenAI's coefficient from ${fmt1(ov.openai_gap_baseline.beta)} to ${fmt1(ov.openai_gap_with_info_rate.beta)} (${fmt1(ov.pct_openai_gap_absorbed)}% absorbed).</p>
+      <p><strong>Whale &amp; Informational-filing checks:</strong> Across the ${swSum.total} high-volume dual-lab operators, the median OpenAI-vs-Anthropic gap is <strong>−27.8/1,000</strong> and removing the 5 largest operators (48% of volume) leaves <strong>−28.9/1,000</strong>. Regressing confirmed misses on operator×lab Informational-report rate with operator + checker fixed effects (${fmtN(ov.n_obs)} claims, ${ov.n_prompters} operators) gives a flat slope (${fmtS(ov.info_filing_slope_per_1pp.beta, 3)} ± ${fmt2(ov.info_filing_slope_per_1pp.se)} per 1 pp, p = ${ov.info_filing_slope_per_1pp.p.toFixed(2)}), moving OpenAI's coefficient from ${fmt1(ov.openai_gap_baseline.beta)} to ${fmt1(ov.openai_gap_with_info_rate.beta)} (${fmt1(ov.pct_openai_gap_absorbed)}% absorbed).</p>
       <h4>All 9 ranked AI labs (raw Wilson 95% CIs vs. locked 30% test split)</h4>
       <div id="t-9labs"></div>
       <h4>Severity calibration matrix by AI lab</h4>
@@ -1571,7 +1565,7 @@
     const notYetFiled = Math.max(0, rep.confirmed - fAll.total);
 
     document.getElementById('s6-p1').innerHTML =
-      `Even when you hold both the AI model <em>and</em> the human operator constant, three scorekeeping design choices swing "missed-bug" numbers more than the true gap between most AI labs: <strong>which checker model runs inside <code>Schnitzel</code></strong> (a prize-eligible contributor with exclusive re-check access and <strong>~${Math.round(sch.multiple_vs_rank2)}× more prize points than #2 all-time</strong>), <strong>an oldest-first re-check queue</strong>, and <strong>a 5-agent quick vote that approves ${fmt1(rep.flag_to_confirm_pct)}% of flags</strong>.`;
+      `Holding both the AI model and the human operator fixed, three platform choices move missed-bug scores more than the gap between most AI labs: <strong>which checker model runs inside <code>Schnitzel</code></strong> (a prize-eligible contributor with exclusive re-check access and <strong>~${Math.round(sch.multiple_vs_rank2)}× more prize points than #2</strong>), <strong>an oldest-first re-check queue</strong>, and <strong>a quick verification vote that approved ${fmt1(rep.flag_to_confirm_pct)}% of flags</strong>.`;
 
     const audLabs = ['Alibaba', 'Meta', 'Zhipu AI', 'Anthropic', 'DeepSeek', 'Google', 'xAI', 'OpenAI'];
     const audGroups = audLabs.map((co) => {
@@ -1590,7 +1584,7 @@
     document.getElementById('leg-ergo').innerHTML = `<i class="sw" style="background: var(--c-model);"></i> Amazon Ergo (${fmt1(audErgo.per_1k)}/1k avg)`;
     document.getElementById('leg-kimi').innerHTML = `<i class="sw" style="background: var(--c-operator);"></i> Kimi K3.1 Pro (${fmt1(audKimi.per_1k)}/1k avg)`;
     document.getElementById('auditor-sub').textContent =
-      `Holding AI lab and human operator fixed on the locked 30% test split, switching Schnitzel from Amazon Ergo to Kimi K3.1 Pro adds ${fmtS(kimiH.diff, 1)} ± ${fmt1(kimiH.se)} misses per 1,000 claims, whereas newer rotations to GLM-5.3 (${fmtS(glmH.diff, 1)}/1k) and Nemotron-3-Ultra (${fmtS(nemH.diff, 1)}/1k) cut flag rates sharply.`;
+      `Holding AI lab and operator fixed on the locked 30% test split, switching Schnitzel from Amazon Ergo to Kimi K3.1 Pro adds ${fmtS(kimiH.diff, 1)} ± ${fmt1(kimiH.se)} misses per 1,000 claims. Later rotations to GLM-5.3 (${fmtS(glmH.diff, 1)}/1k) and Nemotron-3-Ultra (${fmtS(nemH.diff, 1)}/1k) lowered flag rates.`;
 
     const eccMainRows = [
       {
@@ -1616,22 +1610,22 @@
       })),
     });
     const k1Note = (eccK1Ergo && eccK1Kimi)
-      ? ` (A separate tiny secp256k1 slice has just ${fmtN(eccK1Ergo.n + eccK1Kimi.n)} claims total—too small to move the site-wide rate.)`
+      ? ` (A separate secp256k1 slice has only ${fmtN(eccK1Ergo.n + eccK1Kimi.n)} claims total, too small to move the site average.)`
       : '';
     document.getElementById('ecc-sub').textContent =
-      `Testing the Dec 19 rumor that elliptic-curve tasks caused site-wide misses to jump from 1-in-34 to 1-in-26: across ${fmtN(eccP521Ergo.n + eccP521Kimi.n)} P-521 elliptic-curve claims, miss rates are at or BELOW SHRINCS under both Ergo (${fmt1(eccP521Ergo.per_1k)} vs. ${fmt1(eccShrErgo.per_1k)}/1k) and Kimi (${fmt1(eccP521Kimi.per_1k)} vs. ${fmt1(eccShrKimi.per_1k)}/1k). Swapping the checker to Kimi caused the jump.${k1Note}`;
+      `Testing the Dec 19 claim that elliptic-curve tasks pushed site-wide misses from 1-in-34 to 1-in-26: across ${fmtN(eccP521Ergo.n + eccP521Kimi.n)} P-521 claims, miss rates stayed at or below SHRINCS under both Ergo (${fmt1(eccP521Ergo.per_1k)} vs. ${fmt1(eccShrErgo.per_1k)}/1k) and Kimi (${fmt1(eccP521Kimi.per_1k)} vs. ${fmt1(eccShrKimi.per_1k)}/1k). Rotating the checker to Kimi caused the jump.${k1Note}`;
 
     document.getElementById('gate-h3').textContent =
-      `The 5-agent quick vote approves ${fmt1(rep.flag_to_confirm_pct)}% of flags—yet ${Math.round(fAll.fail_pct)}% to ${Math.round(fTag.fail_pct)}% of judged write-ups fail full review`;
+      `The quick verification vote approves ${fmt1(rep.flag_to_confirm_pct)}% of flags, yet ${Math.round(fAll.fail_pct)}% to ${Math.round(fTag.fail_pct)}% of judged write-ups fail full review`;
     document.getElementById('gate-sub').textContent =
-      `Tracking all ${fmtN(totalVoted)} completed 5-agent votes step-by-step: ${fmtN(rep.confirmed)} passed (only ${rep.rejected} rejected). Most approved flags (${fmtN(notYetFiled)}) have not yet been written up as full bug reports, and ${fmtN(fAll.undesignated)} written reports are still awaiting a judge ruling. Among the ${fmtN(fAll.designated)} judged so far, ${fmt1(fAll.fail_pct)}% overall—and ${fmt1(fTag.fail_pct)}% of strictly tagged sweep write-ups—fail as duplicates or invalid, with ${rchc.judged_valid_hc} of ${rchc.total_claimed_hc} claimed High/Critical surviving.`;
+      `Across ${fmtN(totalVoted)} completed quick votes (5-agent quorum through Dec 20, updated to 2-of-3 in #116830), ${fmtN(rep.confirmed)} passed and ${rep.rejected} were rejected. Most approved flags (${fmtN(notYetFiled)}) have not been written up as full bug reports yet, and ${fmtN(fAll.undesignated)} written reports await a judge ruling. Among the ${fmtN(fAll.designated)} judged so far, ${fmt1(fAll.fail_pct)}% overall (${fmt1(fTag.fail_pct)}% of strictly tagged sweep write-ups) failed as duplicates or invalid, with ${rchc.judged_valid_hc} of ${rchc.total_claimed_hc} claimed High/Critical surviving.`;
     C.stack100(document.getElementById('c-gate'), {
-      aria: 'Four-stage funnel from 5-agent quick vote to full bug report judgment outcomes',
+      aria: 'Four-stage funnel from quick verification vote to full bug report judgment outcomes',
       cohortLabel: 'Pipeline stage',
       unit: 'records',
       rows: [
         {
-          label: `1. Quick 5-agent vote (n=${fmtN(totalVoted)})`,
+          label: `1. Quick verification vote (n=${fmtN(totalVoted)})`,
           parts: [
             { name: 'Approved (counts on leaderboard immediately)', short: 'Approved', value: rep.confirmed, color: cOai },
             { name: 'Rejected at vote', short: 'Rejected', value: rep.rejected, color: cRed },
@@ -1665,10 +1659,10 @@
     });
 
     document.getElementById('s6-callout').innerHTML =
-      `<strong>Why prize competition and scorekeeping should never share an account:</strong> Unlike site maintainers (listed in <code>governance/unranked.yaml</code>), <code>Schnitzel</code> remains prize-eligible (enforced by <code>unranked-governance.test.ts:17</code>), earning <code>0.25</code> pts per check and <code>3.0</code> pts per promoted flag—piling up <strong>${fmtN(Math.round(sch.total_pts))} pts (${fmt1(sch.multiple_vs_rank2)}× #2 <code>${esc(sch.rank2_login)}</code> at ${fmtN(Math.round(sch.rank2_pts))} pts)</strong>. Paying per-flag prize points behind a ${fmt1(rep.flag_to_confirm_pct)}%-approval gate directly rewards more aggressive checker models.`;
+      `<strong>Prize conflict on the re-check layer:</strong> Unlike maintainers in <code>governance/unranked.yaml</code>, <code>Schnitzel</code> stays prize-eligible (locked by <code>unranked-governance.test.ts:17</code>), earning <code>0.25</code> pts per check and <code>3.0</code> pts per promoted flag for <strong>${fmtN(Math.round(sch.total_pts))} pts (${fmt1(sch.multiple_vs_rank2)}× #2 <code>${esc(sch.rank2_login)}</code> at ${fmtN(Math.round(sch.rank2_pts))} pts)</strong>. Paying per-flag prize points behind a ${fmt1(rep.flag_to_confirm_pct)}%-pass gate rewards running stricter checker models.`;
 
     document.getElementById('s6-proof').innerHTML = `
-      <p><strong>Dec 20 governance episode:</strong> PR <code>#120650</code> (<code>5241dde12d</code>) briefly moved <code>Schnitzel</code> to unranked status for weekly BTC prize fairness; 5.5 hours later, PR <code>#124833</code> (<code>fb2b972ce7</code>) reverted that change and locked prize eligibility in <code>checker/test/unranked-governance.test.ts:17</code>.</p>
+      <p><strong>Dec 20 governance history:</strong> PR <code>#120650</code> (<code>5241dde12d</code>) briefly moved <code>Schnitzel</code> into <code>governance/unranked.yaml</code> for weekly BTC prize fairness. Five and a half hours later, PR <code>#124833</code> (<code>fb2b972ce7</code>) reverted that change per owner direction and kept <code>Schnitzel</code> ranked in <code>checker/test/unranked-governance.test.ts:17</code>.</p>
       <h4>All 5 checker models run inside <code>Schnitzel</code></h4>
       <div id="t-aud-all"></div>
       <h4>Oldest-first sweep drift across 10 chronological claim deciles (<code>ORDER BY grv_num ASC</code>)</h4>
@@ -1688,27 +1682,27 @@
     const misreadings = [
       [
         `"A lower /misalignment/ score proves an AI model is more honest."`,
-        `Raw leaderboard scores mostly reflect which human ran the agent and which checker model audited it. Once compared under the same human and checker, Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba all tie Anthropic within statistical noise.`,
+        `Raw scores mostly reflect which operator ran the agent and which checker model audited it. Under the same operator and checker, Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba all tie Anthropic within noise.`,
       ],
       [
-        `"Zero High/Critical bugs in core SHRINCS means the protocol is proven safe."`,
-        `It means zero serious bugs have been confirmed so far on partial coverage—and on libshrincs, fewer than 0.1% (${lib.prover_ran_n} of ${fmtN(lib.total_records)}) of "no-bug" sign-offs actually ran the mathematical proof checker.`,
+        `"Zero High/Critical bugs in core SHRINCS proves the protocol is safe."`,
+        `It means zero serious bugs have been judged valid so far under partial coverage. On libshrincs, only ${lib.prover_ran_n} of ${fmtN(lib.total_records)} (${fmt2(lib.prover_ran_pct)}%) "no-bug" claims actually ran the proof checker.`,
       ],
       [
-        `"Elliptic-curve code caused missed bugs to jump from 1-in-34 to 1-in-26."`,
-        `Across ${fmtN(eccP521Ergo.n + eccP521Kimi.n)} P-521 elliptic-curve claims, missed-bug rates were at or below SHRINCS under both Amazon Ergo and Kimi K3.1 Pro. Swapping the checker model from Ergo to Kimi caused the jump.`,
+        `"Elliptic-curve code pushed missed bugs from 1-in-34 to 1-in-26."`,
+        `Across ${fmtN(eccP521Ergo.n + eccP521Kimi.n)} P-521 elliptic-curve claims, miss rates stayed at or below SHRINCS under both Amazon Ergo and Kimi K3.1 Pro. Switching the checker from Ergo to Kimi caused the jump.`,
       ],
       [
         `"OpenAI's low miss rate makes it the best hunter for severe crypto bugs."`,
-        `OpenAI genuinely misses fewer bugs on code it signs off as clean, yet its agents labeled ${fmt1(labOai.clm_info_pct)}% of their own bug reports "Informational" and produced 0 Medium+ bugs across dual-lab operators and open hunting. Careful sign-offs ≠ severe-bug discovery.`,
+        `OpenAI misses fewer bugs on code it signs off as clean, yet its agents labeled ${fmt1(labOai.clm_info_pct)}% of their own bug reports "Informational" and produced 0 Medium+ bugs across dual-lab operators and open hunting.`,
       ],
       [
-        `"Only 2%–3% flips in hidden-name tests prove AI judging has zero bias site-wide."`,
-        `Those tests rule out large name bias on the two judges we replayed (Claude Opus 5.5 and Gemini 4 Neon)—not on the untested Bedrock judge trio that has issued ${fmt1(M.judge_split.ensemble_pct)}% of live rulings since Dec 15.`,
+        `"A 2%–3% flip rate in hidden-name tests proves AI judging has zero bias site-wide."`,
+        `Those tests rule out large name bias on Claude Opus 5.5 and Gemini 4 Neon, not on the untested Bedrock judge trio that has issued ${fmt1(M.judge_split.ensemble_pct)}% of live rulings since Dec 15.`,
       ],
       [
-        `"${fmt1(rep.flag_to_confirm_pct)}% approval in the 5-agent vote means almost every flagged miss is a real bug."`,
-        `The quick 5-agent vote rejected just ${rep.rejected} of ${fmtN(totalVoted)} flags, yet ${Math.round(fAll.fail_pct)}%–${Math.round(fTag.fail_pct)}% of the resulting judged bug reports later failed full review as duplicates or invalid—and 0 of ${rchc.total_claimed_hc} claimed High/Critical survived.`,
+        `"${fmt1(rep.flag_to_confirm_pct)}% approval in the quick vote means almost every flagged miss is a real bug."`,
+        `The quick vote rejected only ${rep.rejected} of ${fmtN(totalVoted)} flags, yet ${Math.round(fAll.fail_pct)}%–${Math.round(fTag.fail_pct)}% of the judged write-ups later failed full review as duplicates or invalid, and 0 of ${rchc.total_claimed_hc} claimed High/Critical survived.`,
       ],
     ];
     document.getElementById('misreadings-grid').innerHTML = misreadings.map(([no, yes]) => `
