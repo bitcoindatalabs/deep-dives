@@ -1,7 +1,8 @@
 # 🔬 Deep Dives
 
-Bitcoin Data Labs measures the Bitcoin and Lightning networks from our own nodes. Each deep dive asks one question
-and answers it with interactive charts, and each one stands on its own.
+**Evidence you can reproduce.** Independent investigations and interactive guides to our research papers across the
+Bitcoin ecosystem, open-source technology, and AI. Every piece starts from primary data, states its caveats plainly,
+and publishes the code behind every chart and number.
 
 👉 **Read them at [bitcoindatalabs.github.io/deep-dives](https://bitcoindatalabs.github.io/deep-dives/)**
 
@@ -17,6 +18,14 @@ We audited 100K+ AI pull requests, bug reports, and peer reviews on `shrincs.rev
 cryptographic bugs in the first 72 hours—before targets tapped out, 99.9% of formal-proof checks skipped the proof
 tool, and human setups and checker swaps skewed the public AI leaderboard.<br>
 [source](analyses/2026-12-shrincs-review-audit/)
+
+**[Do Bitcoin Holders Move Quantum-Exposed Coins?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-12-do-holders-move-quantum-coins/)**
+· 2009 – Dec 2026<br>
+A short guide to our paper *Do Bitcoin Holders Move Quantum-Exposed Coins? Evidence from Key-Level Exposure and Flows,
+2009–2026*. At the November cut, 7.24 million BTC (35.96% of supply) sat exposed, mostly behind reused hashes, and none
+of 12 milestone tests survived correction. Early December's 878,277 BTC drop still left 31.59% exposed and 98.8% of
+P2PK unspent.<br>
+[arXiv:2612.26891](https://arxiv.org/abs/2612.26891) · [source](analyses/2026-12-do-holders-move-quantum-coins/)
 
 **[When Do Bitcoin Holders Rotate Their Keys?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-12-when-holders-rotate-keys/)**
 · 2013 – Nov 2026<br>
@@ -65,8 +74,9 @@ operators, and a Tor DoS wave that cost more reachability than the outage did. P
 
 ## 📡 Data
 
-* **Sources:** our own Bitcoin Core node, for every on-chain transaction, and our own LND node, for daily snapshots
-  of the public Lightning gossip graph.
+* **Sources:** primary data collected directly for each study, including our own Bitcoin Core node (on-chain
+  transactions and blocks), our own LND node (daily snapshots of the public Lightning gossip graph), and public
+  open-source or audit repositories where applicable.
 * **In each analysis folder:** the page (`index.html`), the script that builds its data (`run.py`), and the
   aggregates the charts read (`data/processed/`). Raw data is not stored here.
 * **Aggregates only.** We don't publish lists of vulnerable or unpatched nodes. The nodes we name are large public
@@ -96,7 +106,9 @@ python3 run.py --paper-repo /path/to/ln-client-diversity
 * Paper code and data: [ln-client-diversity](https://github.com/bitcoindatalabs/ln-client-diversity) ·
   [ln-upgrade-dynamics](https://github.com/bitcoindatalabs/ln-upgrade-dynamics) ·
   [ln-force-close-costs](https://github.com/bitcoindatalabs/ln-force-close-costs) ·
-  [cold-storage-key-rotation](https://github.com/bitcoindatalabs/cold-storage-key-rotation)
+  [mempool-policy-adoption](https://github.com/bitcoindatalabs/mempool-policy-adoption) ·
+  [cold-storage-key-rotation](https://github.com/bitcoindatalabs/cold-storage-key-rotation) ·
+  [pq-exposure-migration](https://github.com/bitcoindatalabs/pq-exposure-migration)
 * [Bitcoin Data Labs](https://bitcoindatalabs.org)
 * Questions or corrections: open an issue, or write to
   [sorukumar@bitcoindatalabs.org](mailto:sorukumar@bitcoindatalabs.org).
