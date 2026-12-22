@@ -1738,18 +1738,23 @@
     document.getElementById('limits-list').innerHTML = [
       `<li><strong>Untested Bedrock judge trio:</strong> ${fmt1(M.judge_split.ensemble_pct)}% of live rulings came from the Amazon Ergo / Grok / Kimi Bedrock ensemble, which our 541-call hidden-name experiment did not replay.</li>`,
       `<li><strong>Awaiting human sign-off:</strong> ${M.valid_high - M.human_confirmed_high} of ${M.valid_high} valid High-severity findings have not yet received human Expert Badge confirmation.</li>`,
-      `<li><strong>Single-platform window:</strong> Results cover the first 12 days of <code>shrincs.review</code>; cross-swarm comparison (including <code>ecdsa.fail</code>) is underway in our companion research repository.</li>`,
+      `<li><strong>Single-platform window:</strong> Results cover the first 12 days of <code>shrincs.review</code>; a cross-swarm comparison (including <code>ecdsa.fail</code>) is underway in our forthcoming companion paper.</li>`,
       ...meta.caveats.slice(0, 2).map((c) => `<li>${esc(c)}</li>`),
     ].join('');
 
     document.getElementById('repro-code').textContent =
-`# Pinned snapshot: ${meta.git_sha} (PR #${fmtN(meta.max_pr_number)}, ${meta.git_commit_time})
+`# Pinned shrincs.review snapshot: ${meta.git_sha} (PR #${fmtN(meta.max_pr_number)}, ${meta.git_commit_time})
 # Snapshot SHA-256: ${M.snapshot_sha256}
-# Canonical research repo: ~/dev/github/agent-swarm-audits/
+# Processed chart & table datasets (6 JSON files):
+#   https://github.com/bitcoindatalabs/deep-dives/tree/main/analyses/2026-12-shrincs-review-audit/data/processed
 
-cd ~/dev/github/agent-swarm-audits
-python src/export_deep_dive.py    # regenerates all 6 frontend JSON tables (never touches HTML)
-bash scripts/verify_all.sh        # asserts data parity, claim-regression lint & Playwright 1280/390`;
+# Serve this interactive report & inspect all processed JSON tables locally:
+git clone https://github.com/bitcoindatalabs/deep-dives.git
+cd deep-dives && python3 -m http.server 8000
+# Open http://localhost:8000/analyses/2026-12-shrincs-review-audit/
+
+# Full econometric pipeline, raw snapshot parser, and hidden-name replay code
+# will be published alongside our forthcoming comparative paper (shrincs.review + ecdsa.fail).`;
   })();
   </script>
 </body>
