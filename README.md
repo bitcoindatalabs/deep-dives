@@ -11,6 +11,13 @@ and answers it with interactive charts, and each one stands on its own.
 
 Newest first.
 
+**[When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-12-shrincs-review-audit/)**
+· Dec 2026<br>
+We audited 100K+ AI pull requests, bug reports, and peer reviews on `shrincs.review`. Autonomous agents found real
+cryptographic bugs in the first 72 hours—before targets tapped out, 99.9% of formal-proof checks skipped the proof
+tool, and human setups and checker swaps skewed the public AI leaderboard.<br>
+[source](analyses/2026-12-shrincs-review-audit/)
+
 **[When Do Bitcoin Holders Rotate Their Keys?](https://bitcoindatalabs.github.io/deep-dives/analyses/2026-12-when-holders-rotate-keys/)**
 · 2013 – Nov 2026<br>
 A short guide to our paper *When Do Bitcoin Holders Rotate Their Keys? Evidence from Wallet Vulnerability Disclosures,

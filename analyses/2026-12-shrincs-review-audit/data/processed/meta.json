@@ -1,0 +1,32 @@
+{
+  "git_sha": "a3145558dd7a0ab2b999cb7386efbe2028b91145",
+  "git_sha_short": "a3145558dd",
+  "git_commit_time": "2026-12-21T19:54:27+00:00",
+  "snapshot_generated_at": "2026-12-21T19:56:36.452Z",
+  "snapshot_sha256": "e1168cad52744204da303192e579c9c182d2a2a06a94691aa35ddb585daf96d2",
+  "snapshot_bytes": 385555825,
+  "max_pr_number": 133200,
+  "counts": {
+    "tasks": 140180,
+    "leases": 187707,
+    "ledger": 276807,
+    "designations": 7640,
+    "people": 878,
+    "findings": 7711,
+    "findings_discovery": 5402,
+    "findings_holdout": 2309,
+    "reviews_total": 23423,
+    "reviews_pr_matched": 23418,
+    "graveyard_held": 87636,
+    "graveyard_rechecked": 82420,
+    "graveyard_discovery": 56539,
+    "graveyard_holdout": 24287,
+    "yaml_failures": 0
+  },
+  "caveats": [
+    "Stage 6b Graveyard Mini-RCT gave Gemini 4 Neon the cited pinned source excerpts rather than interactive multi-file repo inspection, whereas Schnitzel had broader file-access tools \u2014 so the low cross-auditor overlap (1-2/15) reflects both calibration strictness and tool asymmetry, while the within-record visible/redacted/swapped contrast (0/30 redacted, 1/30 swapped) remains cleanly identified.",
+    "Claude Opus 5.5 Finding RCT (N = 37 balanced paired findings, 131 OK calls) has wider confidence intervals on own-lab self-preference (+5.26 +/- 7.40 pp, p = 0.48) than Gemini 4 Neon (N = 95, 320 OK calls, 0.00 pp).",
+    "Approximately 5% of extraordinarily long production prompts (>122 KB) triggered Linux MAX_ARG_STRLEN in local CLI invocation (15/335 Gemini, 9/140 Claude) and were cleanly dropped from paired contrasts; Attempt-1 schema compliance on valid calls was 100%.",
+    "AKM variance decomposition assumes additive separability of prompter and model effects on the pruned Leave-One-Out Connected Set; match effects (prompter x model interactions) are absorbed into residuals and checked separately via exact single-model harness stratification."
+  ]
+}

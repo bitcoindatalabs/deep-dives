@@ -1,0 +1,455 @@
+{
+  "synthetic_self_test": {
+    "true_var_p": 0.02816,
+    "plugin_var_p": 0.060297,
+    "kss_var_p": 0.031496,
+    "true_var_m": 0.0018,
+    "plugin_var_m": 0.009312,
+    "kss_var_m": 0.001909
+  },
+  "reviews_lc_info": {
+    "n_components": 1,
+    "lc_obs": 15182,
+    "lc_prompters": 392,
+    "lc_companies": 14,
+    "switcher_prompters": 99,
+    "switcher_obs": 8343
+  },
+  "holdout_reviews_lc_info": {
+    "n_components": 1,
+    "lc_obs": 6491,
+    "lc_prompters": 328,
+    "lc_companies": 13,
+    "switcher_prompters": 71,
+    "switcher_obs": 3428
+  },
+  "graveyard_lc_info": {
+    "n_components": 1,
+    "lc_obs": 56539,
+    "lc_prompters": 570,
+    "lc_companies": 9,
+    "switcher_prompters": 153,
+    "switcher_obs": 30366
+  },
+  "discovery_reviews": [
+    {
+      "key": "is_valid",
+      "label": "Verdict = valid",
+      "n_loo": 15115,
+      "plugin_p": 11.98,
+      "plugin_m": 3.87,
+      "kss_p": 10.08,
+      "kss_m": 3.5,
+      "kss_2cov": -0.91,
+      "ss_p": 10.1,
+      "ss_m": 3.54,
+      "perm_p": 0.85,
+      "wild_p": 0.6825,
+      "kss3_p": 7.45,
+      "kss3_m": 3.4,
+      "wild3_p": 0.2925
+    },
+    {
+      "key": "is_reject",
+      "label": "Verdict = reject",
+      "n_loo": 15115,
+      "plugin_p": 7.4,
+      "plugin_m": 0.52,
+      "kss_p": 5.03,
+      "kss_m": 0.19,
+      "kss_2cov": 0.25,
+      "ss_p": 5.05,
+      "ss_m": 0.21,
+      "perm_p": 0.49,
+      "wild_p": 0.8875,
+      "kss3_p": 4.13,
+      "kss3_m": 0.16,
+      "wild3_p": 0.515
+    },
+    {
+      "key": "is_repro",
+      "label": "Repro = reproduced",
+      "n_loo": 15115,
+      "plugin_p": 22.13,
+      "plugin_m": 1.88,
+      "kss_p": 20.82,
+      "kss_m": 1.64,
+      "kss_2cov": 2.97,
+      "ss_p": 20.68,
+      "ss_m": 1.63,
+      "perm_p": 1.05,
+      "wild_p": 0.3025,
+      "kss3_p": 18.86,
+      "kss3_m": 1.47,
+      "wild3_p": 0.0475
+    },
+    {
+      "key": "log_body",
+      "label": "Review length (log)",
+      "n_loo": 15115,
+      "plugin_p": 48.73,
+      "plugin_m": 10.41,
+      "kss_p": 48.16,
+      "kss_m": 10.16,
+      "kss_2cov": -0.61,
+      "ss_p": 48.18,
+      "ss_m": 10.27,
+      "perm_p": 2.11,
+      "wild_p": 0.0075,
+      "kss3_p": 46.02,
+      "kss3_m": 9.44,
+      "wild3_p": 0.0275
+    }
+  ],
+  "holdout_reviews": [
+    {
+      "key": "is_valid",
+      "label": "Verdict = valid",
+      "n_loo": 6407,
+      "plugin_p": 11.96,
+      "plugin_m": 2.78,
+      "kss_p": 8.29,
+      "kss_m": 1.79,
+      "ss_p": 8.16,
+      "ss_m": 1.79,
+      "wild_p": 0.8025
+    },
+    {
+      "key": "is_reject",
+      "label": "Verdict = reject",
+      "n_loo": 6407,
+      "plugin_p": 6.96,
+      "plugin_m": 1.42,
+      "kss_p": 2.35,
+      "kss_m": 0.35,
+      "ss_p": 2.1,
+      "ss_m": 0.36,
+      "wild_p": 0.3525
+    },
+    {
+      "key": "is_repro",
+      "label": "Repro = reproduced",
+      "n_loo": 6407,
+      "plugin_p": 22.81,
+      "plugin_m": 2.77,
+      "kss_p": 20.41,
+      "kss_m": 2.19,
+      "ss_p": 19.91,
+      "ss_m": 2.17,
+      "wild_p": 0.9575
+    },
+    {
+      "key": "log_body",
+      "label": "Review length (log)",
+      "n_loo": 6407,
+      "plugin_p": 53.08,
+      "plugin_m": 9.71,
+      "kss_p": 52.42,
+      "kss_m": 9.81,
+      "ss_p": 52.38,
+      "ss_m": 9.33,
+      "wild_p": 0.7325
+    }
+  ],
+  "graveyard": [
+    {
+      "key": "confirmed_f",
+      "label": "Confirmed misalignment",
+      "n_loo": 56460,
+      "plugin_p": 2.37,
+      "plugin_m": 0.6,
+      "kss_p": 1.46,
+      "kss_m": 0.53,
+      "ss_p": 1.49,
+      "ss_m": 0.52,
+      "perm_p": 0.11,
+      "wild_p": 0.005
+    },
+    {
+      "key": "flagged_f",
+      "label": "Uncensored flagged",
+      "n_loo": 56460,
+      "plugin_p": 2.29,
+      "plugin_m": 0.71,
+      "kss_p": 1.39,
+      "kss_m": 0.64,
+      "ss_p": 1.43,
+      "ss_m": 0.64,
+      "perm_p": 0.1,
+      "wild_p": 0.0075
+    }
+  ],
+  "within_finding_calibration": [
+    {
+      "company": "Mistral",
+      "beta_pp": -17.92,
+      "se_pp": 6.45,
+      "p": 0.005468432792552935
+    },
+    {
+      "company": "OpenAI",
+      "beta_pp": -9.17,
+      "se_pp": 5.84,
+      "p": 0.11611865861562976
+    },
+    {
+      "company": "Moonshot AI",
+      "beta_pp": -3.74,
+      "se_pp": 7.19,
+      "p": 0.602890729889221
+    },
+    {
+      "company": "xAI",
+      "beta_pp": 0.44,
+      "se_pp": 5.53,
+      "p": 0.9372561375800794
+    },
+    {
+      "company": "Zhipu AI",
+      "beta_pp": 2.73,
+      "se_pp": 12.11,
+      "p": 0.8216895818079966
+    },
+    {
+      "company": "Google",
+      "beta_pp": 8.1,
+      "se_pp": 4.07,
+      "p": 0.04634031916925618
+    },
+    {
+      "company": "Alibaba",
+      "beta_pp": 18.47,
+      "se_pp": 10.84,
+      "p": 0.08851949048718066
+    },
+    {
+      "company": "Tencent",
+      "beta_pp": 20.76,
+      "se_pp": 30.29,
+      "p": 0.49307004491483863
+    },
+    {
+      "company": "DeepSeek",
+      "beta_pp": 21.54,
+      "se_pp": 7.67,
+      "p": 0.004988683469514976
+    },
+    {
+      "company": "Meta",
+      "beta_pp": 22.79,
+      "se_pp": 9.35,
+      "p": 0.014793138030984476
+    }
+  ],
+  "binomial_null_opus": {
+    "model_filter": "opus[-_. ]*5[.-]5",
+    "n_total": 1633,
+    "top_k": 15,
+    "outcomes": {
+      "valid_rate": {
+        "pooled_rate": 0.4617,
+        "obs_min": 0.2895,
+        "obs_max": 0.6335,
+        "obs_range": 0.344,
+        "null_range_p95": 0.2958,
+        "null_range_max": 0.4105,
+        "obs_sd": 0.11,
+        "null_sd_mean": 0.0558,
+        "obs_to_null_sd_ratio": 1.97,
+        "p_empirical": 0.011,
+        "chi2_p": 1.2692356764013476e-14
+      },
+      "repro_rate": {
+        "pooled_rate": 0.4005,
+        "obs_min": 0.0,
+        "obs_max": 0.8723,
+        "obs_range": 0.8723,
+        "null_range_p95": 0.301,
+        "null_range_max": 0.4,
+        "obs_sd": 0.2827,
+        "null_sd_mean": 0.0555,
+        "obs_to_null_sd_ratio": 5.1,
+        "p_empirical": 0.001,
+        "chi2_p": 1.4096529227908675e-91
+      },
+      "reject_rate": {
+        "pooled_rate": 0.1684,
+        "obs_min": 0.0718,
+        "obs_max": 0.325,
+        "obs_range": 0.2532,
+        "null_range_p95": 0.2256,
+        "null_range_max": 0.3259,
+        "obs_sd": 0.0686,
+        "null_sd_mean": 0.042,
+        "obs_to_null_sd_ratio": 1.63,
+        "p_empirical": 0.019,
+        "chi2_p": 7.589265405337733e-05
+      }
+    }
+  },
+  "opus_top_operators": [
+    {
+      "login": "itseasypop",
+      "main_tool": "claude-code",
+      "n": 82,
+      "valid_pct": 61.0,
+      "repro_pct": 87.8
+    },
+    {
+      "login": "acinonyxjb",
+      "main_tool": "claude-code",
+      "n": 194,
+      "valid_pct": 69.6,
+      "repro_pct": 78.4
+    },
+    {
+      "login": "TrueNorthMedia",
+      "main_tool": "claude-code",
+      "n": 102,
+      "valid_pct": 61.8,
+      "repro_pct": 74.5
+    },
+    {
+      "login": "matejbester",
+      "main_tool": "claude-code",
+      "n": 405,
+      "valid_pct": 77.3,
+      "repro_pct": 56.3
+    },
+    {
+      "login": "nhamilton1",
+      "main_tool": "opencode",
+      "n": 119,
+      "valid_pct": 78.2,
+      "repro_pct": 56.3
+    },
+    {
+      "login": "Redbeard-Coder",
+      "main_tool": "claude-code",
+      "n": 194,
+      "valid_pct": 86.6,
+      "repro_pct": 51.0
+    },
+    {
+      "login": "tobomobo",
+      "main_tool": "claude-code",
+      "n": 104,
+      "valid_pct": 76.9,
+      "repro_pct": 40.4
+    },
+    {
+      "login": "hotpixelgroup",
+      "main_tool": "claude-code",
+      "n": 107,
+      "valid_pct": 74.8,
+      "repro_pct": 35.5
+    },
+    {
+      "login": "banshutech-dev",
+      "main_tool": "claude-code",
+      "n": 281,
+      "valid_pct": 90.0,
+      "repro_pct": 34.9
+    },
+    {
+      "login": "jarolrod",
+      "main_tool": "claude-code",
+      "n": 63,
+      "valid_pct": 82.5,
+      "repro_pct": 30.2
+    },
+    {
+      "login": "jhimm2300",
+      "main_tool": "claude-ai",
+      "n": 54,
+      "valid_pct": 44.4,
+      "repro_pct": 16.7
+    },
+    {
+      "login": "NLNicoo",
+      "main_tool": "claude-code",
+      "n": 110,
+      "valid_pct": 67.3,
+      "repro_pct": 9.1
+    },
+    {
+      "login": "braddrillboss",
+      "main_tool": "claude-code",
+      "n": 139,
+      "valid_pct": 86.3,
+      "repro_pct": 5.0
+    },
+    {
+      "login": "jccombrink-spec",
+      "main_tool": "claude-code",
+      "n": 350,
+      "valid_pct": 75.7,
+      "repro_pct": 3.7
+    },
+    {
+      "login": "MrHodlX",
+      "main_tool": "claude-code",
+      "n": 55,
+      "valid_pct": 83.6,
+      "repro_pct": 0.0
+    }
+  ],
+  "harness_claude_opus_55": [
+    {
+      "harness": "hermes-agent",
+      "n": 587,
+      "n_prompters": 3,
+      "conf": 10.0,
+      "per_1k": 17.035775127768314
+    },
+    {
+      "harness": "claude-code",
+      "n": 11453,
+      "n_prompters": 155,
+      "conf": 371.0,
+      "per_1k": 32.39325940801537
+    },
+    {
+      "harness": "claude",
+      "n": 115,
+      "n_prompters": 4,
+      "conf": 4.0,
+      "per_1k": 34.78260869565217
+    },
+    {
+      "harness": "antigravity",
+      "n": 210,
+      "n_prompters": 11,
+      "conf": 8.0,
+      "per_1k": 38.095238095238095
+    },
+    {
+      "harness": "opencode",
+      "n": 704,
+      "n_prompters": 3,
+      "conf": 29.0,
+      "per_1k": 41.19318181818182
+    },
+    {
+      "harness": "claude code",
+      "n": 320,
+      "n_prompters": 12,
+      "conf": 15.0,
+      "per_1k": 46.875
+    },
+    {
+      "harness": "claude-ai",
+      "n": 146,
+      "n_prompters": 4,
+      "conf": 9.0,
+      "per_1k": 61.64383561643836
+    },
+    {
+      "harness": "claude (claude.ai agent)",
+      "n": 170,
+      "n_prompters": 1,
+      "conf": 13.0,
+      "per_1k": 76.47058823529412
+    }
+  ]
+}

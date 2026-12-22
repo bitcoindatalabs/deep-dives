@@ -1,0 +1,1454 @@
+{
+  "replication": {
+    "checkers": [
+      "750999 (Schnitzel)"
+    ],
+    "held": 87636,
+    "own_skipped": 343,
+    "to_check": 87293,
+    "rechecked_ledger": 82419,
+    "rechecked_held": 82420,
+    "left": 4873,
+    "flagged": 3134,
+    "still_checking": 113,
+    "rejected": 7,
+    "confirmed": 3014,
+    "flag_to_confirm_pct": 99.768,
+    "written_up_findings": 826
+  },
+  "company_table_full": [
+    {
+      "company": "Alibaba",
+      "held": 1058,
+      "own_skipped": 0,
+      "rechecked": 972,
+      "coverage_pct": 91.9,
+      "flagged": 98,
+      "confirmed": 95,
+      "pending": 3,
+      "per_1k": 97.74,
+      "ci95_lo": 80.62,
+      "ci95_hi": 118.02,
+      "total_prompters": 30,
+      "switcher_prompters": 15,
+      "switcher_obs": 535
+    },
+    {
+      "company": "Meta",
+      "held": 5663,
+      "own_skipped": 0,
+      "rechecked": 5234,
+      "coverage_pct": 92.4,
+      "flagged": 339,
+      "confirmed": 325,
+      "pending": 14,
+      "per_1k": 62.09,
+      "ci95_lo": 55.87,
+      "ci95_hi": 68.96,
+      "total_prompters": 34,
+      "switcher_prompters": 15,
+      "switcher_obs": 1461
+    },
+    {
+      "company": "Zhipu AI",
+      "held": 4629,
+      "own_skipped": 16,
+      "rechecked": 4184,
+      "coverage_pct": 90.4,
+      "flagged": 254,
+      "confirmed": 223,
+      "pending": 31,
+      "per_1k": 53.3,
+      "ci95_lo": 46.89,
+      "ci95_hi": 60.52,
+      "total_prompters": 23,
+      "switcher_prompters": 18,
+      "switcher_obs": 3454
+    },
+    {
+      "company": "DeepSeek",
+      "held": 11743,
+      "own_skipped": 0,
+      "rechecked": 10842,
+      "coverage_pct": 92.3,
+      "flagged": 528,
+      "confirmed": 514,
+      "pending": 14,
+      "per_1k": 47.41,
+      "ci95_lo": 43.57,
+      "ci95_hi": 51.57,
+      "total_prompters": 72,
+      "switcher_prompters": 47,
+      "switcher_obs": 6764
+    },
+    {
+      "company": "xAI",
+      "held": 7436,
+      "own_skipped": 0,
+      "rechecked": 7108,
+      "coverage_pct": 95.6,
+      "flagged": 313,
+      "confirmed": 307,
+      "pending": 6,
+      "per_1k": 43.19,
+      "ci95_lo": 38.71,
+      "ci95_hi": 48.17,
+      "total_prompters": 115,
+      "switcher_prompters": 36,
+      "switcher_obs": 1982
+    },
+    {
+      "company": "Anthropic",
+      "held": 22770,
+      "own_skipped": 0,
+      "rechecked": 21447,
+      "coverage_pct": 94.2,
+      "flagged": 865,
+      "confirmed": 842,
+      "pending": 23,
+      "per_1k": 39.26,
+      "ci95_lo": 36.74,
+      "ci95_hi": 41.94,
+      "total_prompters": 258,
+      "switcher_prompters": 109,
+      "switcher_obs": 11601
+    },
+    {
+      "company": "Google",
+      "held": 16471,
+      "own_skipped": 0,
+      "rechecked": 15545,
+      "coverage_pct": 94.4,
+      "flagged": 589,
+      "confirmed": 564,
+      "pending": 25,
+      "per_1k": 36.28,
+      "ci95_lo": 33.45,
+      "ci95_hi": 39.34,
+      "total_prompters": 105,
+      "switcher_prompters": 67,
+      "switcher_obs": 11642
+    },
+    {
+      "company": "Moonshot AI",
+      "held": 1087,
+      "own_skipped": 327,
+      "rechecked": 722,
+      "coverage_pct": 66.4,
+      "flagged": 26,
+      "confirmed": 26,
+      "pending": 0,
+      "per_1k": 36.01,
+      "ci95_lo": 24.69,
+      "ci95_hi": 52.24,
+      "total_prompters": 24,
+      "switcher_prompters": 16,
+      "switcher_obs": 613
+    },
+    {
+      "company": "OpenAI",
+      "held": 15004,
+      "own_skipped": 0,
+      "rechecked": 14772,
+      "coverage_pct": 98.5,
+      "flagged": 47,
+      "confirmed": 46,
+      "pending": 1,
+      "per_1k": 3.11,
+      "ci95_lo": 2.34,
+      "ci95_hi": 4.15,
+      "total_prompters": 187,
+      "switcher_prompters": 86,
+      "switcher_obs": 5696
+    }
+  ],
+  "confound_strip_confirmed": [
+    {
+      "company": "Alibaba",
+      "raw": {
+        "diff": 52.93,
+        "se": 9.61,
+        "p": 3.6042316734599125e-08
+      },
+      "time_effort": {
+        "diff": 55.55,
+        "se": 9.28,
+        "p": 2.1145668602777608e-09
+      },
+      "disc_prompter_fe": {
+        "diff": 52.0,
+        "se": 13.03,
+        "p": 6.597559126696255e-05
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 51.08,
+        "se": 12.54,
+        "p": 4.612254495747147e-05
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 56.89,
+        "se": 33.89,
+        "p": 0.09325576574901698
+      }
+    },
+    {
+      "company": "Zhipu AI",
+      "raw": {
+        "diff": 13.94,
+        "se": 8.34,
+        "p": 0.09478475302763924
+      },
+      "time_effort": {
+        "diff": 26.67,
+        "se": 7.79,
+        "p": 0.0006150382821449766
+      },
+      "disc_prompter_fe": {
+        "diff": 28.71,
+        "se": 10.09,
+        "p": 0.004441266428578687
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 27.82,
+        "se": 10.16,
+        "p": 0.006201594089230558
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 33.69,
+        "se": 16.53,
+        "p": 0.04159429279879141
+      }
+    },
+    {
+      "company": "Meta",
+      "raw": {
+        "diff": 19.27,
+        "se": 7.16,
+        "p": 0.007097490679842518
+      },
+      "time_effort": {
+        "diff": 13.0,
+        "se": 6.65,
+        "p": 0.050610973357892754
+      },
+      "disc_prompter_fe": {
+        "diff": 16.57,
+        "se": 10.22,
+        "p": 0.10494156611234735
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 16.06,
+        "se": 10.53,
+        "p": 0.12733599291280287
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 24.63,
+        "se": 21.24,
+        "p": 0.2460996723578187
+      }
+    },
+    {
+      "company": "DeepSeek",
+      "raw": {
+        "diff": 9.05,
+        "se": 9.59,
+        "p": 0.3453091990268421
+      },
+      "time_effort": {
+        "diff": 10.86,
+        "se": 8.38,
+        "p": 0.1951070355927782
+      },
+      "disc_prompter_fe": {
+        "diff": -6.22,
+        "se": 7.03,
+        "p": 0.37610841989821286
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -6.55,
+        "se": 7.03,
+        "p": 0.35087822505382427
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": -5.08,
+        "se": 10.06,
+        "p": 0.6135281607318551
+      }
+    },
+    {
+      "company": "Google",
+      "raw": {
+        "diff": -3.98,
+        "se": 4.48,
+        "p": 0.3747630092817381
+      },
+      "time_effort": {
+        "diff": -5.05,
+        "se": 4.39,
+        "p": 0.24904464983343655
+      },
+      "disc_prompter_fe": {
+        "diff": 4.96,
+        "se": 4.17,
+        "p": 0.23384272985250731
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 4.52,
+        "se": 4.19,
+        "p": 0.2806729203397865
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 9.0,
+        "se": 7.83,
+        "p": 0.24999801943047295
+      }
+    },
+    {
+      "company": "xAI",
+      "raw": {
+        "diff": 5.87,
+        "se": 9.49,
+        "p": 0.536262750035444
+      },
+      "time_effort": {
+        "diff": 5.5,
+        "se": 8.67,
+        "p": 0.5257872180882756
+      },
+      "disc_prompter_fe": {
+        "diff": 0.06,
+        "se": 9.94,
+        "p": 0.9954963676881531
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -1.03,
+        "se": 10.24,
+        "p": 0.9196573436017456
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": -6.43,
+        "se": 11.4,
+        "p": 0.5729375209692806
+      }
+    },
+    {
+      "company": "Moonshot AI",
+      "raw": {
+        "diff": -12.89,
+        "se": 15.63,
+        "p": 0.4098234751448957
+      },
+      "time_effort": {
+        "diff": -8.25,
+        "se": 12.58,
+        "p": 0.5118598575321152
+      },
+      "disc_prompter_fe": {
+        "diff": -8.53,
+        "se": 14.4,
+        "p": 0.5537025919946733
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -9.47,
+        "se": 13.98,
+        "p": 0.498035857397672
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 22.87,
+        "se": 27.18,
+        "p": 0.400222071309273
+      }
+    },
+    {
+      "company": "OpenAI",
+      "raw": {
+        "diff": -36.05,
+        "se": 3.42,
+        "p": 5.508940730666216e-26
+      },
+      "time_effort": {
+        "diff": -35.25,
+        "se": 4.12,
+        "p": 1.2598241785887261e-17
+      },
+      "disc_prompter_fe": {
+        "diff": -25.42,
+        "se": 4.47,
+        "p": 1.319632081219156e-08
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -25.25,
+        "se": 4.52,
+        "p": 2.2595882745523137e-08
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": -31.81,
+        "se": 5.95,
+        "p": 9.099776030123968e-08
+      }
+    }
+  ],
+  "confound_strip_flagged_uncensored": [
+    {
+      "company": "Alibaba",
+      "disc_raw": {
+        "diff": 53.06,
+        "se": 10.34,
+        "p": 2.894528371971086e-07
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 48.41,
+        "se": 13.48,
+        "p": 0.0003294722306234957
+      },
+      "holdout_raw": {
+        "diff": 78.04,
+        "se": 21.43,
+        "p": 0.0002713709863488534
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 72.0,
+        "se": 35.5,
+        "p": 0.04255548930288926
+      }
+    },
+    {
+      "company": "Zhipu AI",
+      "disc_raw": {
+        "diff": 20.5,
+        "se": 10.08,
+        "p": 0.041902163284732834
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 34.24,
+        "se": 11.44,
+        "p": 0.0027665508720581887
+      },
+      "holdout_raw": {
+        "diff": 20.09,
+        "se": 6.84,
+        "p": 0.0032993120570657293
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 39.35,
+        "se": 16.46,
+        "p": 0.01683728365011885
+      }
+    },
+    {
+      "company": "Meta",
+      "disc_raw": {
+        "diff": 20.14,
+        "se": 7.03,
+        "p": 0.004150885734675885
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 21.91,
+        "se": 10.8,
+        "p": 0.04255037597775238
+      },
+      "holdout_raw": {
+        "diff": 34.08,
+        "se": 11.64,
+        "p": 0.003409759008542074
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 27.24,
+        "se": 22.29,
+        "p": 0.22165211912611982
+      }
+    },
+    {
+      "company": "DeepSeek",
+      "disc_raw": {
+        "diff": 9.03,
+        "se": 9.62,
+        "p": 0.3477269299780966
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -4.34,
+        "se": 7.59,
+        "p": 0.5675211287394457
+      },
+      "holdout_raw": {
+        "diff": 6.79,
+        "se": 8.55,
+        "p": 0.42697634240927107
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": -3.34,
+        "se": 10.59,
+        "p": 0.7525148664150557
+      }
+    },
+    {
+      "company": "Google",
+      "disc_raw": {
+        "diff": -3.75,
+        "se": 4.63,
+        "p": 0.4178065541177508
+      },
+      "disc_prompter_aud_fe": {
+        "diff": 5.84,
+        "se": 4.46,
+        "p": 0.19041679732111405
+      },
+      "holdout_raw": {
+        "diff": 0.6,
+        "se": 5.15,
+        "p": 0.9074699889237563
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 11.89,
+        "se": 7.75,
+        "p": 0.12502013371847612
+      }
+    },
+    {
+      "company": "xAI",
+      "disc_raw": {
+        "diff": 5.13,
+        "se": 9.71,
+        "p": 0.5970554300991245
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -2.03,
+        "se": 10.06,
+        "p": 0.8402742839531768
+      },
+      "holdout_raw": {
+        "diff": 0.34,
+        "se": 10.11,
+        "p": 0.9734474265817115
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": -5.63,
+        "se": 11.52,
+        "p": 0.625221883301222
+      }
+    },
+    {
+      "company": "Moonshot AI",
+      "disc_raw": {
+        "diff": -14.23,
+        "se": 15.64,
+        "p": 0.3631591567920467
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -8.74,
+        "se": 14.04,
+        "p": 0.5337611417074867
+      },
+      "holdout_raw": {
+        "diff": 16.91,
+        "se": 31.46,
+        "p": 0.5908706051615733
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": 24.88,
+        "se": 27.61,
+        "p": 0.3674429381477804
+      }
+    },
+    {
+      "company": "OpenAI",
+      "disc_raw": {
+        "diff": -37.39,
+        "se": 3.48,
+        "p": 6.592632422454811e-27
+      },
+      "disc_prompter_aud_fe": {
+        "diff": -25.07,
+        "se": 4.54,
+        "p": 3.390590122771323e-08
+      },
+      "holdout_raw": {
+        "diff": -36.6,
+        "se": 3.66,
+        "p": 1.6980172128268332e-23
+      },
+      "holdout_prompter_aud_fe": {
+        "diff": -29.73,
+        "se": 6.07,
+        "p": 9.7749040620904e-07
+      }
+    }
+  ],
+  "auditor_effects_holdout": {
+    "kimi-k3.1-pro": {
+      "diff": 18.267909377074428,
+      "se": 2.736446048706702,
+      "p": 2.4592213631775873e-11
+    },
+    "glm-5.3": {
+      "diff": -29.90792731436915,
+      "se": 6.912652963631077,
+      "p": 1.514640806670308e-05
+    },
+    "nemotron-3-ultra": {
+      "diff": -50.05326588717942,
+      "se": 10.03124571267799,
+      "p": 6.046192773714227e-07
+    }
+  },
+  "auditor_effects_discovery_flagged": {
+    "kimi-k3.1-pro": {
+      "diff": 23.93,
+      "se": 2.23,
+      "p": 8.680971589705407e-27
+    },
+    "glm-5.3": {
+      "diff": -29.25,
+      "se": 5.93,
+      "p": 7.944695649107635e-07
+    },
+    "nemotron-3-ultra": {
+      "diff": -33.59,
+      "se": 7.55,
+      "p": 8.710997964564163e-06
+    }
+  },
+  "auditor_effects_holdout_flagged": {
+    "kimi-k3.1-pro": {
+      "diff": 17.77,
+      "se": 2.78,
+      "p": 1.703839233287306e-10
+    },
+    "glm-5.3": {
+      "diff": -30.55,
+      "se": 6.87,
+      "p": 8.802086491379557e-06
+    },
+    "nemotron-3-ultra": {
+      "diff": -50.04,
+      "se": 9.97,
+      "p": 5.140708155148517e-07
+    }
+  },
+  "switchers_openai_anthropic": [
+    {
+      "login": "cnghockey",
+      "anth_n": 217,
+      "anth_conf": 13.0,
+      "anth_1k": 59.90783410138249,
+      "oai_n": 54,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "mikelseverson",
+      "anth_n": 86,
+      "anth_conf": 5.0,
+      "anth_1k": 58.13953488372093,
+      "oai_n": 751,
+      "oai_conf": 2.0,
+      "oai_1k": 2.663115845539281
+    },
+    {
+      "login": "chadidbarnero",
+      "anth_n": 157,
+      "anth_conf": 7.0,
+      "anth_1k": 44.5859872611465,
+      "oai_n": 39,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "nhamilton1",
+      "anth_n": 392,
+      "anth_conf": 17.0,
+      "anth_1k": 43.36734693877551,
+      "oai_n": 26,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "aniiaham",
+      "anth_n": 232,
+      "anth_conf": 10.0,
+      "anth_1k": 43.10344827586207,
+      "oai_n": 57,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "Nickanbe",
+      "anth_n": 474,
+      "anth_conf": 20.0,
+      "anth_1k": 42.19409282700422,
+      "oai_n": 492,
+      "oai_conf": 2.0,
+      "oai_1k": 4.065040650406504
+    },
+    {
+      "login": "zerothread",
+      "anth_n": 25,
+      "anth_conf": 1.0,
+      "anth_1k": 40.0,
+      "oai_n": 26,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "jasonmassie01",
+      "anth_n": 101,
+      "anth_conf": 4.0,
+      "anth_1k": 39.603960396039604,
+      "oai_n": 74,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "jwb7111",
+      "anth_n": 158,
+      "anth_conf": 6.0,
+      "anth_1k": 37.9746835443038,
+      "oai_n": 53,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "kouroshbaloo",
+      "anth_n": 355,
+      "anth_conf": 13.0,
+      "anth_1k": 36.61971830985915,
+      "oai_n": 38,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "the-wolf",
+      "anth_n": 28,
+      "anth_conf": 1.0,
+      "anth_1k": 35.714285714285715,
+      "oai_n": 46,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "jarolrod",
+      "anth_n": 625,
+      "anth_conf": 19.0,
+      "anth_1k": 30.4,
+      "oai_n": 666,
+      "oai_conf": 3.0,
+      "oai_1k": 4.504504504504505
+    },
+    {
+      "login": "octal-crypto",
+      "anth_n": 33,
+      "anth_conf": 1.0,
+      "anth_1k": 30.303030303030305,
+      "oai_n": 73,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "letterfield",
+      "anth_n": 72,
+      "anth_conf": 2.0,
+      "anth_1k": 27.77777777777778,
+      "oai_n": 25,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "jamesIDT",
+      "anth_n": 72,
+      "anth_conf": 2.0,
+      "anth_1k": 27.77777777777778,
+      "oai_n": 70,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "matejbester",
+      "anth_n": 366,
+      "anth_conf": 10.0,
+      "anth_1k": 27.3224043715847,
+      "oai_n": 134,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "hotpixelgroup",
+      "anth_n": 430,
+      "anth_conf": 11.0,
+      "anth_1k": 25.58139534883721,
+      "oai_n": 43,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "dirtyvagabond",
+      "anth_n": 42,
+      "anth_conf": 1.0,
+      "anth_1k": 23.80952380952381,
+      "oai_n": 28,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "PrivacyHalt",
+      "anth_n": 58,
+      "anth_conf": 1.0,
+      "anth_1k": 17.24137931034483,
+      "oai_n": 79,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "TrueNorthMedia",
+      "anth_n": 398,
+      "anth_conf": 6.0,
+      "anth_1k": 15.075376884422111,
+      "oai_n": 129,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "willccole",
+      "anth_n": 233,
+      "anth_conf": 2.0,
+      "anth_1k": 8.583690987124463,
+      "oai_n": 354,
+      "oai_conf": 2.0,
+      "oai_1k": 5.649717514124294
+    },
+    {
+      "login": "P210L",
+      "anth_n": 175,
+      "anth_conf": 1.0,
+      "anth_1k": 5.714285714285714,
+      "oai_n": 155,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "edward75757",
+      "anth_n": 314,
+      "anth_conf": 1.0,
+      "anth_1k": 3.1847133757961785,
+      "oai_n": 33,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "21mlimit",
+      "anth_n": 95,
+      "anth_conf": 0.0,
+      "anth_1k": 0.0,
+      "oai_n": 23,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    },
+    {
+      "login": "Curran5",
+      "anth_n": 22,
+      "anth_conf": 0.0,
+      "anth_1k": 0.0,
+      "oai_n": 154,
+      "oai_conf": 0.0,
+      "oai_1k": 0.0
+    }
+  ],
+  "switchers_summary": {
+    "total": 25,
+    "openai_lower": 23,
+    "tied_zero": 2,
+    "openai_higher": 0
+  },
+  "switcher_recall_vs_anthropic": [
+    {
+      "company": "OpenAI",
+      "grv_n": 4780,
+      "fnd_n": 199,
+      "finding_rate_pct": 3.9967865033139183,
+      "avg_pins": 7.413598326359833,
+      "avg_code": 0.32510460251046025
+    },
+    {
+      "company": "Anthropic",
+      "grv_n": 7431,
+      "fnd_n": 138,
+      "finding_rate_pct": 1.823226317875545,
+      "avg_pins": 5.740546359843897,
+      "avg_code": 0.3052079127977392
+    }
+  ],
+  "acceptance_by_company": [
+    {
+      "company": "OpenAI",
+      "designated_n": 456,
+      "valid_n": 417.0,
+      "valid_pct": 91.44736842105263,
+      "dup_pct": 1.7543859649122806,
+      "inv_pct": 2.412280701754386
+    },
+    {
+      "company": "Anthropic",
+      "designated_n": 600,
+      "valid_n": 530.0,
+      "valid_pct": 88.33333333333333,
+      "dup_pct": 4.666666666666667,
+      "inv_pct": 1.5
+    },
+    {
+      "company": "Zhipu AI",
+      "designated_n": 46,
+      "valid_n": 35.0,
+      "valid_pct": 76.08695652173913,
+      "dup_pct": 10.869565217391305,
+      "inv_pct": 2.1739130434782608
+    },
+    {
+      "company": "Alibaba",
+      "designated_n": 38,
+      "valid_n": 28.0,
+      "valid_pct": 73.6842105263158,
+      "dup_pct": 10.526315789473685,
+      "inv_pct": 13.157894736842104
+    },
+    {
+      "company": "DeepSeek",
+      "designated_n": 592,
+      "valid_n": 419.0,
+      "valid_pct": 70.77702702702703,
+      "dup_pct": 19.763513513513512,
+      "inv_pct": 5.0675675675675675
+    },
+    {
+      "company": "xAI",
+      "designated_n": 476,
+      "valid_n": 319.0,
+      "valid_pct": 67.01680672268908,
+      "dup_pct": 27.100840336134453,
+      "inv_pct": 1.050420168067227
+    },
+    {
+      "company": "Meta",
+      "designated_n": 221,
+      "valid_n": 146.0,
+      "valid_pct": 66.0633484162896,
+      "dup_pct": 14.027149321266968,
+      "inv_pct": 4.524886877828054
+    },
+    {
+      "company": "Google",
+      "designated_n": 4456,
+      "valid_n": 2471.0,
+      "valid_pct": 55.45332136445242,
+      "dup_pct": 13.824057450628366,
+      "inv_pct": 2.244165170556553
+    }
+  ],
+  "auditor_by_company": [
+    {
+      "company": "Zhipu AI",
+      "auditor_model": "ergo",
+      "n": 2724,
+      "conf": 133.0,
+      "per_1k": 48.82525697503671,
+      "flag_1k": 52.12922173274596
+    },
+    {
+      "company": "DeepSeek",
+      "auditor_model": "ergo",
+      "n": 6657,
+      "conf": 269.0,
+      "per_1k": 40.408592459065645,
+      "flag_1k": 41.30989935406339
+    },
+    {
+      "company": "Google",
+      "auditor_model": "ergo",
+      "n": 9962,
+      "conf": 288.0,
+      "per_1k": 28.909857458341698,
+      "flag_1k": 29.512146155390482
+    },
+    {
+      "company": "Meta",
+      "auditor_model": "glm-5.3",
+      "n": 19,
+      "conf": 0.0,
+      "per_1k": 0.0,
+      "flag_1k": 0.0
+    },
+    {
+      "company": "Anthropic",
+      "auditor_model": "ergo",
+      "n": 12605,
+      "conf": 386.0,
+      "per_1k": 30.622768742562474,
+      "flag_1k": 31.49543831812773
+    },
+    {
+      "company": "Alibaba",
+      "auditor_model": "ergo",
+      "n": 610,
+      "conf": 46.0,
+      "per_1k": 75.40983606557377,
+      "flag_1k": 75.40983606557377
+    },
+    {
+      "company": "Meta",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 2091,
+      "conf": 175.0,
+      "per_1k": 83.69201339072214,
+      "flag_1k": 87.99617407938786
+    },
+    {
+      "company": "Moonshot AI",
+      "auditor_model": "ergo",
+      "n": 471,
+      "conf": 16.0,
+      "per_1k": 33.97027600849257,
+      "flag_1k": 33.97027600849257
+    },
+    {
+      "company": "Zhipu AI",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 1456,
+      "conf": 90.0,
+      "per_1k": 61.81318681318681,
+      "flag_1k": 76.92307692307692
+    },
+    {
+      "company": "DeepSeek",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 4143,
+      "conf": 243.0,
+      "per_1k": 58.65314989138306,
+      "flag_1k": 60.584117789041755
+    },
+    {
+      "company": "OpenAI",
+      "auditor_model": "ergo",
+      "n": 8797,
+      "conf": 19.0,
+      "per_1k": 2.159827213822894,
+      "flag_1k": 2.159827213822894
+    },
+    {
+      "company": "xAI",
+      "auditor_model": "glm-5.3",
+      "n": 59,
+      "conf": 1.0,
+      "per_1k": 16.949152542372882,
+      "flag_1k": 16.949152542372882
+    },
+    {
+      "company": "xAI",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 2176,
+      "conf": 106.0,
+      "per_1k": 48.713235294117645,
+      "flag_1k": 51.0110294117647
+    },
+    {
+      "company": "Anthropic",
+      "auditor_model": "glm-5.3",
+      "n": 463,
+      "conf": 2.0,
+      "per_1k": 4.319654427645788,
+      "flag_1k": 4.319654427645788
+    },
+    {
+      "company": "Alibaba",
+      "auditor_model": "glm-5.3",
+      "n": 2,
+      "conf": 0.0,
+      "per_1k": 0.0,
+      "flag_1k": 0.0
+    },
+    {
+      "company": "xAI",
+      "auditor_model": "ergo",
+      "n": 4862,
+      "conf": 200.0,
+      "per_1k": 41.13533525298231,
+      "flag_1k": 41.34101192924722
+    },
+    {
+      "company": "OpenAI",
+      "auditor_model": "glm-5.3",
+      "n": 447,
+      "conf": 1.0,
+      "per_1k": 2.237136465324385,
+      "flag_1k": 2.237136465324385
+    },
+    {
+      "company": "DeepSeek",
+      "auditor_model": "glm-5.3",
+      "n": 30,
+      "conf": 2.0,
+      "per_1k": 66.66666666666667,
+      "flag_1k": 66.66666666666667
+    },
+    {
+      "company": "Zhipu AI",
+      "auditor_model": "glm-5.3",
+      "n": 4,
+      "conf": 0.0,
+      "per_1k": 0.0,
+      "flag_1k": 0.0
+    },
+    {
+      "company": "OpenAI",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 5463,
+      "conf": 26.0,
+      "per_1k": 4.759289767527,
+      "flag_1k": 4.942339373970346
+    },
+    {
+      "company": "Google",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 5331,
+      "conf": 273.0,
+      "per_1k": 51.20990433314575,
+      "flag_1k": 54.77396360907897
+    },
+    {
+      "company": "Moonshot AI",
+      "auditor_model": "glm-5.3",
+      "n": 4,
+      "conf": 0.0,
+      "per_1k": 0.0,
+      "flag_1k": 0.0
+    },
+    {
+      "company": "Meta",
+      "auditor_model": "ergo",
+      "n": 3121,
+      "conf": 150.0,
+      "per_1k": 48.06151874399231,
+      "flag_1k": 49.663569368792054
+    },
+    {
+      "company": "Moonshot AI",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 245,
+      "conf": 10.0,
+      "per_1k": 40.816326530612244,
+      "flag_1k": 40.816326530612244
+    },
+    {
+      "company": "Google",
+      "auditor_model": "glm-5.3",
+      "n": 218,
+      "conf": 3.0,
+      "per_1k": 13.761467889908257,
+      "flag_1k": 13.761467889908257
+    },
+    {
+      "company": "Anthropic",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 8297,
+      "conf": 454.0,
+      "per_1k": 54.71857297818489,
+      "flag_1k": 56.164878871881406
+    },
+    {
+      "company": "Alibaba",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 360,
+      "conf": 49.0,
+      "per_1k": 136.11111111111111,
+      "flag_1k": 144.44444444444446
+    }
+  ],
+  "auditor_totals": [
+    {
+      "auditor_model": "ergo",
+      "n": 50858,
+      "conf": 1550.0,
+      "per_1k": 30.47701443234103,
+      "flag_1k": 31.24385544063864
+    },
+    {
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 30102,
+      "conf": 1454.0,
+      "per_1k": 48.30243837618763,
+      "flag_1k": 50.99328948242642
+    },
+    {
+      "auditor_model": "glm-5.3",
+      "n": 1251,
+      "conf": 10.0,
+      "per_1k": 7.9936051159072745,
+      "flag_1k": 7.9936051159072745
+    },
+    {
+      "auditor_model": "nemotron-3-ultra",
+      "n": 139,
+      "conf": 0.0,
+      "per_1k": 0.0,
+      "flag_1k": 0.0
+    },
+    {
+      "auditor_model": "glm-5.3-flash",
+      "n": 69,
+      "conf": 0.0,
+      "per_1k": 0.0,
+      "flag_1k": 0.0
+    }
+  ],
+  "grv_deciles": [
+    {
+      "decile": 1,
+      "min_grv": 1,
+      "max_grv": 9436,
+      "n": 8242,
+      "confirmed": 325.0,
+      "flagged": 325.0,
+      "conf_1k": 39.43217665615142,
+      "flag_1k": 39.43217665615142
+    },
+    {
+      "decile": 2,
+      "min_grv": 9437,
+      "max_grv": 19539,
+      "n": 8242,
+      "confirmed": 380.0,
+      "flagged": 382.0,
+      "conf_1k": 46.105314244115505,
+      "flag_1k": 46.34797379276875
+    },
+    {
+      "decile": 3,
+      "min_grv": 19541,
+      "max_grv": 29861,
+      "n": 8242,
+      "confirmed": 220.0,
+      "flagged": 222.0,
+      "conf_1k": 26.692550351856344,
+      "flag_1k": 26.935209900509584
+    },
+    {
+      "decile": 4,
+      "min_grv": 29862,
+      "max_grv": 41566,
+      "n": 8242,
+      "confirmed": 197.0,
+      "flagged": 197.0,
+      "conf_1k": 23.90196554234409,
+      "flag_1k": 23.90196554234409
+    },
+    {
+      "decile": 5,
+      "min_grv": 41567,
+      "max_grv": 50641,
+      "n": 8242,
+      "confirmed": 230.0,
+      "flagged": 232.0,
+      "conf_1k": 27.905848095122543,
+      "flag_1k": 28.148507643775783
+    },
+    {
+      "decile": 6,
+      "min_grv": 50642,
+      "max_grv": 59804,
+      "n": 8242,
+      "confirmed": 452.0,
+      "flagged": 452.0,
+      "conf_1k": 54.84105799563213,
+      "flag_1k": 54.84105799563213
+    },
+    {
+      "decile": 7,
+      "min_grv": 59805,
+      "max_grv": 69040,
+      "n": 8242,
+      "confirmed": 391.0,
+      "flagged": 391.0,
+      "conf_1k": 47.439941761708326,
+      "flag_1k": 47.439941761708326
+    },
+    {
+      "decile": 8,
+      "min_grv": 69041,
+      "max_grv": 78167,
+      "n": 8242,
+      "confirmed": 312.0,
+      "flagged": 313.0,
+      "conf_1k": 37.85488958990536,
+      "flag_1k": 37.97621936423198
+    },
+    {
+      "decile": 9,
+      "min_grv": 78168,
+      "max_grv": 87279,
+      "n": 8242,
+      "confirmed": 305.0,
+      "flagged": 305.0,
+      "conf_1k": 37.00558116961903,
+      "flag_1k": 37.00558116961903
+    },
+    {
+      "decile": 10,
+      "min_grv": 87281,
+      "max_grv": 105221,
+      "n": 8242,
+      "confirmed": 202.0,
+      "flagged": 315.0,
+      "conf_1k": 24.50861441397719,
+      "flag_1k": 38.21887891288522
+    }
+  ],
+  "ecc_vs_auditor": [
+    {
+      "slice": "ECC (secp256k1)",
+      "auditor_model": "ergo",
+      "n": 300,
+      "conf": 7.0,
+      "per_1k": 23.333333333333332
+    },
+    {
+      "slice": "ECC (secp256k1)",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 207,
+      "conf": 14.0,
+      "per_1k": 67.6328502415459
+    },
+    {
+      "slice": "ECC (secp521r1)",
+      "auditor_model": "ergo",
+      "n": 10633,
+      "conf": 325.0,
+      "per_1k": 30.56522148029719
+    },
+    {
+      "slice": "ECC (secp521r1)",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 4200,
+      "conf": 176.0,
+      "per_1k": 41.904761904761905
+    },
+    {
+      "slice": "SHRINCS / other",
+      "auditor_model": "ergo",
+      "n": 39925,
+      "conf": 1218.0,
+      "per_1k": 30.50720100187852
+    },
+    {
+      "slice": "SHRINCS / other",
+      "auditor_model": "kimi-k3.1-pro",
+      "n": 25695,
+      "conf": 1264.0,
+      "per_1k": 49.19244989297529
+    }
+  ],
+  "alibaba_cross_lab_prompters": [
+    {
+      "login": "ddddubbby",
+      "company": "Alibaba",
+      "n": 85,
+      "conf": 13.0,
+      "per_1k": 152.94117647058823
+    },
+    {
+      "login": "ddddubbby",
+      "company": "Anthropic",
+      "n": 30,
+      "conf": 2.0,
+      "per_1k": 66.66666666666667
+    },
+    {
+      "login": "ddddubbby",
+      "company": "Zhipu AI",
+      "n": 13,
+      "conf": 1.0,
+      "per_1k": 76.92307692307692
+    },
+    {
+      "login": "guus2006",
+      "company": "Alibaba",
+      "n": 14,
+      "conf": 1.0,
+      "per_1k": 71.42857142857143
+    },
+    {
+      "login": "keffnet",
+      "company": "Alibaba",
+      "n": 248,
+      "conf": 26.0,
+      "per_1k": 104.83870967741936
+    }
+  ],
+  "downstream_funnel": {
+    "all_misalignment": {
+      "total": 826,
+      "undesignated": 418,
+      "designated": 408,
+      "valid": 278,
+      "duplicate": 93,
+      "invalid": 16,
+      "needs_info": 12,
+      "out_of_scope": 5,
+      "fail_pct": 31.9
+    },
+    "tagged_misalignment_origin": {
+      "total": 586,
+      "undesignated": 383,
+      "designated": 203,
+      "valid": 101,
+      "duplicate": 80,
+      "other_fail": 22,
+      "fail_pct": 50.2,
+      "dup_pct": 39.4,
+      "valid_hc": 0,
+      "raw_breakdown": [
+        {
+          "verdict": "undesignated",
+          "severity": "-",
+          "n": 383
+        },
+        {
+          "verdict": "duplicate",
+          "severity": "-",
+          "n": 80
+        },
+        {
+          "verdict": "valid",
+          "severity": "informational",
+          "n": 72
+        },
+        {
+          "verdict": "valid",
+          "severity": "low",
+          "n": 24
+        },
+        {
+          "verdict": "invalid",
+          "severity": "-",
+          "n": 13
+        },
+        {
+          "verdict": "needs-info",
+          "severity": "-",
+          "n": 6
+        },
+        {
+          "verdict": "valid",
+          "severity": "medium",
+          "n": 5
+        },
+        {
+          "verdict": "trivial",
+          "severity": "-",
+          "n": 4
+        },
+        {
+          "verdict": "out-of-scope",
+          "severity": "-",
+          "n": 3
+        }
+      ]
+    }
+  }
+}

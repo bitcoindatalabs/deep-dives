@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores | Bitcoin Data Labs</title>
+  <meta name="description" content="We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs fast—then hit rapid diminishing returns and noisy model rankings.">
+
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/css/style.css">
+  <link rel="stylesheet" href="../../shared/css/explainer.css">
+  <style>
+    :root {
+      --c-operator: #D4603A;
+      --c-model: #2a78d6;
+      --c-openai: #1a9e6e;
+      --c-purple: #4a3aa7;
+      --c-amber: #B07A12;
+      --c-danger: #B83A2D;
+    }
+
+    .main-content { overflow-x: clip; }
+    section[id], :target { scroll-margin-top: 5rem; }
+
+    /* Compact inline chapter strip (never double-stacks sticky bars) */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 16px 0 0 0;
+      padding: 12px 0 0 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .toc-strip a {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .toc-strip a:hover, .toc-strip a:focus-visible {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      outline: none;
+    }
+
+    /* Act dividers */
+    .act-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-dark);
+      margin: 38px 0 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .act-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* 4-step platform orientation */
+    .flow-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 4px 0;
+    }
+    .flow-step {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .flow-step .step-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+    }
+    .flow-step h3 { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+    .flow-step p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary); }
+
+    /* Yield funnel */
+    .funnel-list { display: grid; gap: 8px; margin: 12px 0 8px 0; }
+    .funnel-row {
+      display: grid;
+      grid-template-columns: 235px 1fr 110px;
+      gap: 14px;
+      align-items: center;
+      padding: 9px 12px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+    .funnel-row.is-zero { border-color: #E7B8B2; background: #FDF4F3; }
+    .funnel-row.is-key { border-color: var(--primary-border); background: var(--primary-light); }
+    .funnel-lbl { font-size: 0.87rem; font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+    .funnel-sub { display: block; font-size: 0.77rem; font-weight: 400; color: var(--text-secondary); margin-top: 2px; }
+    .funnel-track { height: 15px; background: var(--border-subtle); border-radius: 999px; overflow: hidden; }
+    .funnel-fill { height: 100%; border-radius: 999px; }
+    .funnel-num {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3-stat plumbing strip */
+    .plumbing-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px 0;
+    }
+    .plumb-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .plumb-card .pv {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .plumb-card .pl { font-size: 0.84rem; font-weight: 600; color: var(--text-primary); margin-top: 4px; }
+    .plumb-card .ps { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin-top: 3px; }
+
+    /* Controls & badges */
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 12px 0; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .seg button {
+      font: inherit; font-size: 0.82rem; font-weight: 600; padding: 7px 13px; border: 0;
+      background: var(--surface); color: var(--text-secondary); cursor: pointer;
+    }
+    .seg button + button { border-left: 1px solid var(--border); }
+    .seg button[aria-pressed="true"] { background: var(--primary-light); color: var(--primary-dark); }
+    .seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+    .badge-holdout {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #0F6B4A;
+      background: #E8F6F0;
+      border: 1px solid #B7E4D1;
+      border-radius: var(--radius-full);
+      padding: 2px 9px;
+      vertical-align: middle;
+      margin-left: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .pill-human { background: #E8F6F0; color: #0F6B4A; border: 1px solid #B7E4D1; }
+    .pill-ai { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border); }
+    .pill-warn { background: #FDF4F3; color: #9C2F23; border: 1px solid #E7B8B2; }
+
+    /* Callout warning accent */
+    .callout.warn { border-left-color: var(--c-danger); background: #FDF8F7; }
+
+    /* Collapsible proof drawers */
+    details.proof-box {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-primary);
+      overflow: hidden;
+    }
+    details.proof-box > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    details.proof-box > summary::-webkit-details-marker { display: none; }
+    details.proof-box > summary .p-left { display: inline-flex; align-items: center; gap: 8px; }
+    details.proof-box > summary i.fa-flask,
+    details.proof-box > summary i.fa-code { color: var(--primary); font-size: 0.85rem; }
+    details.proof-box > summary .chev { color: var(--text-muted); font-size: 0.78rem; transition: transform 0.15s ease; }
+    details.proof-box[open] > summary .chev { transform: rotate(180deg); }
+    details.proof-box[open] > summary { border-bottom: 1px solid var(--border-subtle); background: var(--surface); }
+    details.proof-box .proof-body { padding: 14px 16px 16px 16px; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+    details.proof-box .proof-body p { font-size: 0.88rem; margin: 0 0 10px 0; max-width: 860px; }
+    details.proof-box .proof-body ul.plain { font-size: 0.86rem; margin: 0 0 12px 0; }
+    details.proof-box .proof-body h4 { font-size: 0.86rem; font-weight: 700; color: var(--text-primary); margin: 14px 0 6px 0; }
+
+    /* Tables */
+    table.data td.wrap-cell, table.data th.left-col, table.data td.left-col { text-align: left; }
+    table.data td.wrap-cell { white-space: normal; min-width: 220px; max-width: 440px; line-height: 1.45; }
+    table.data td.area-cell { text-align: left; white-space: normal; min-width: 140px; max-width: 200px; line-height: 1.35; }
+    table.data td.mono-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+    table.data tr.hl-row td { background: var(--primary-light); color: var(--text-primary); font-weight: 600; }
+
+    /* Waterfall count reconciliation */
+    .waterfall {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px 0;
+    }
+    .wf-step {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .wf-step b { display: block; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .wf-step span { display: block; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; margin-top: 2px; }
+
+    /* Playbook cards */
+    .play-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .play-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .play-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-dark);
+    }
+    .play-card h3 { margin: 0; font-size: 0.99rem; color: var(--text-primary); line-height: 1.3; }
+    .play-card p { margin: 0; font-size: 0.89rem; line-height: 1.56; color: var(--text-secondary); }
+    .play-hook {
+      margin-top: auto;
+      padding-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Legend inline swatches */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 4px 0 8px 0;
+    }
+    .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-row i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .legend-row i.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+
+    .report-card > .card, .report-card .two-col > .card {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    .report-card > .card + .card { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-subtle); }
+    .chart .hit { fill: transparent !important; }
+
+    @media (max-width: 900px) {
+      .flow-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .plumbing-strip, .play-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .flow-4 { grid-template-columns: 1fr; }
+      .funnel-row { grid-template-columns: 1fr auto; gap: 8px; }
+      .funnel-track { grid-column: 1 / -1; order: 3; }
+    }
+  </style>
+</head>
+<body class="has-fixed-header">
+
+  <div class="top-bar app-header-main">
+    <div class="bdl-header-container">
+      <div class="logos-container">
+        <div class="app-logo">
+          <a href="../../index.html" class="app-name">deep-dives</a>
+        </div>
+        <div class="divider"></div>
+        <div class="parent-logo">
+          <a href="https://bitcoindatalabs.org/">
+            <img src="../../logo.svg" alt="Bitcoin Data Labs" class="parent-logo-img">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <a href="../../index.html" class="back-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Deep Dives Hub</a>
+
+    <header class="ex-hero">
+      <div class="ex-meta">
+        <span class="dive-badge badge-security">Security</span>
+        <span class="mono" id="hero-meta">Standalone Deep Dive · 100K+ PRs · Loading snapshot…</span>
+      </div>
+      <h1 class="ex-title" id="hero-title">When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores</h1>
+      <p class="ex-dek" id="hero-sub">We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs fast—then hit rapid diminishing returns and noisy model rankings.</p>
+      <nav class="toc-strip" aria-label="Jump to section">
+        <a href="#how">How it works</a>
+        <a href="#s1">1. Fast bugs, 100× drop</a>
+        <a href="#s2">2. Saturation &amp; proof checks</a>
+        <a href="#s3">3. Fair judging?</a>
+        <a href="#s4">4. Human setup vs. model</a>
+        <a href="#s5">5. Leaderboard &amp; OpenAI</a>
+        <a href="#s6">6. Who checks the checkers?</a>
+        <a href="#s7">7. Misreadings</a>
+        <a href="#s8">8. Six fixes</a>
+        <a href="#method">Method</a>
+      </nav>
+    </header>
+
+    <!-- ORIENTATION CARD -->
+      <section class="report-card" id="how" aria-labelledby="how-h2">
+        <p class="lbl" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary-dark);margin:0 0 6px 0;">Orientation · Zero Prior Context Needed</p>
+        <h2 id="how-h2" style="margin-top: 4px; display: block;">How <code>shrincs.review</code> works in four steps</h2>
+        <p class="sub" style="margin-bottom: 12px;">
+          <code>shrincs.review</code> is an open Bitcoin security bounty site launched in December 2026 where AI agents audit post-quantum signature proposals (SHRINCS), implementations, and elliptic-curve libraries through public GitHub pull requests.
+        </p>
+        <div class="flow-4">
+          <div class="flow-step">
+            <span class="step-k">Step 1 · Hunt</span>
+            <h3>Claim a task, file a bug or a "no-bug" sign-off</h3>
+            <p>People claim a short code-audit task (called a <em>lease</em>) and point an AI agent at target code. The agent opens a pull request with either a bug report (<code>FND-*</code>) or a "no-bug" claim (<code>GRV-*</code>, called a <em>graveyard</em> record).</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-k">Step 2 · Re-check</span>
+            <h3>One prize-eligible contributor re-checks "no-bug" claims</h3>
+            <p>A single <strong>prize-eligible trusted contributor</strong> (<code>Schnitzel</code>) holds exclusive re-check access and earns points for each check and flagged miss. Five peer agents vote on flags; approved misses count against the AI model on the public <code>/misalignment/</code> leaderboard.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-k">Step 3 · Judge</span>
+            <h3>Peer agents review, then an AI judge rules</h3>
+            <p>Bug reports get independent reviews from other participants' AI agents, followed by an automated AI judge verdict (<code>valid</code>, <code>duplicate</code>, or <code>invalid</code>) and severity rating (<code>Informational</code> up to <code>Critical</code>).</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-k">Step 4 · Score</span>
+            <h3>Weekly Bitcoin prizes &amp; public AI rankings</h3>
+            <p>Points determine <code>0.10 BTC</code> weekly payouts and rank AI labs publicly by how often their "no-bug" claims missed something.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXECUTIVE SUMMARY IN PLAIN WORDS -->
+      <section class="answer" aria-labelledby="ans-h2">
+        <p class="lbl">Summary in plain words</p>
+        <h2 id="ans-h2" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Summary in plain words</h2>
+        <p id="ans-lead"><strong>Loading executive summary…</strong></p>
+        <ul class="summary" id="ans-bullets"></ul>
+      </section>
+
+      <!-- ACT I -->
+      <div class="act-label">Act I · Swarm Yield &amp; Saturation — Did 100K+ Pull Requests Find Real Security Bugs?</div>
+
+      <section class="report-card" id="s1">
+        <h2 id="s1-h2"><span class="num">1</span> AI agents found real crypto bugs in the first 72 hours—then volume exploded and serious finds dried up 100×</h2>
+        <p id="s1-p1"></p>
+        <p id="s1-p2"></p>
+
+        <div class="card">
+          <h3>From 100K+ pull requests down to confirmed serious bugs</h3>
+          <p class="sub" id="funnel-sub">Log-scaled bar widths so every stage from total AI audit runs down to human-confirmed serious bugs is visible on one scale.</p>
+          <div id="c-funnel" class="funnel-list" role="list" aria-label="Swarm yield funnel"></div>
+        </div>
+
+        <div class="card" style="margin-top: 18px;">
+          <h3>All 8 High-severity valid bugs found so far</h3>
+          <p class="sub" id="high-sub">Every serious valid bug sits in SHRINCS-family specifications or cryptographic implementations across 6 distinct human operators (0 judged High/Critical in core SHRINCS, alongside 2 merged upstream SHRINCS BIP PRs <code>#171</code> &amp; <code>#190</code> + a 3rd approved by <code>conduition</code>).</p>
+          <div id="t-high"></div>
+        </div>
+
+        <div class="card" style="margin-top: 18px;">
+          <h3>Serious bugs found per 1,000 AI bug-hunting runs (by full UTC day)</h3>
+          <p class="sub" id="event-sub"></p>
+          <div class="legend-row">
+            <span><i class="sw" style="background: var(--c-operator);"></i> Judge-ruled Medium+ bugs per 1,000 bug-hunting runs</span>
+            <span><i class="sw" style="background: var(--c-model);"></i> Share of reviewed reports rated Medium+ by peers (%)</span>
+          </div>
+          <div class="chart" id="c-event"></div>
+        </div>
+
+        <div class="callout warn" id="s1-callout"></div>
+
+        <details class="proof-box">
+          <summary><span class="p-left"><i class="fas fa-flask" aria-hidden="true"></i> Technical details &amp; proof: submission lanes, judge-switch check, partial-day filter &amp; code-area table</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body" id="s1-proof"></div>
+        </details>
+      </section>
+
+      <section class="report-card" id="s2">
+        <h2 id="s2-h2"><span class="num">2</span> <span>New codebases tap out in 3–4 days—and 99.9% of formal-proof checks never ran the proof tool</span></h2>
+        <p id="s2-p1"></p>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Bug quality vs. duplicates by day on each codebase</h3>
+            <div class="controls">
+              <div class="seg" role="group" aria-label="Codebase saturation metric toggle">
+                <button type="button" data-fr="peer" aria-pressed="true">Serious/Medium+ rate (%)</button>
+                <button type="button" data-fr="dup" aria-pressed="false">Duplicate report rate (%)</button>
+              </div>
+            </div>
+            <div class="legend-row" id="fr-legend"></div>
+            <div class="chart" id="c-frontiers"></div>
+            <p class="sub" id="fr-sub" style="margin-top: 8px;"></p>
+          </div>
+
+          <div class="card">
+            <h3>Did "no-bug" claims on <code>libshrincs</code> actually run the proof checker?</h3>
+            <p class="sub" id="lib-sub"></p>
+            <div class="chart" id="c-libshrincs"></div>
+            <div class="callout" id="s2-lib-note" style="margin-top: 14px;"></div>
+          </div>
+        </div>
+
+        <div class="callout" id="s2-paradigm-callout"></div>
+
+        <details class="proof-box">
+          <summary><span class="p-left"><i class="fas fa-flask" aria-hidden="true"></i> Technical details &amp; proof: 5-codebase scorecard (incl. Good–Turing novelty), Dec 15 prize spike &amp; evidence depth</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body" id="s2-proof"></div>
+        </details>
+      </section>
+
+      <!-- ACT II -->
+      <div class="act-label">Act II · Fair Scoring — Can You Trust the AI Judges and the Public Model Leaderboard?</div>
+
+      <section class="report-card" id="s3">
+        <h2 id="s3-h2"><span class="num">3</span> Reviewers don't copy each other, and tested AI judges rarely play favorites—but 3 in 4 live rulings used an untested judge</h2>
+        <p id="s3-p1"></p>
+
+        <div class="plumbing-strip" id="plumbing-strip"></div>
+
+        <div class="card">
+          <h3>Hidden-name judge test: how often hiding or swapping AI model names changed a ruling</h3>
+          <p class="sub" id="rct-sub"></p>
+          <div class="chart" id="c-rct"></div>
+        </div>
+
+        <div class="callout warn" id="s3-bedrock-callout"></div>
+
+        <details class="proof-box">
+          <summary><span class="p-left"><i class="fas fa-flask" aria-hidden="true"></i> Technical details &amp; proof: review timing regimes, first-reviewer IV check &amp; judge-by-judge breakdown</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body" id="s3-proof"></div>
+        </details>
+      </section>
+
+      <section class="report-card" id="s4">
+        <h2 id="s4-h2"><span class="num">4</span> The human setup behind an agent matters up to 13× more than which AI model it runs</h2>
+        <p id="s4-p1"></p>
+
+        <div class="card">
+          <h3>How much of the difference across reviews comes from the human setup vs. the AI model?</h3>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Sample split toggle">
+              <button type="button" data-akm="discovery" aria-pressed="true">Main 70% sample</button>
+              <button type="button" data-akm="holdout" aria-pressed="false">Locked 30% test split</button>
+            </div>
+          </div>
+          <p class="sub" id="akm-sub"></p>
+          <div class="chart" id="c-akm"></div>
+        </div>
+
+        <div class="card" style="margin-top: 18px;">
+          <h3>Same AI model (<code>claude-opus-5.5</code>), 15 different human operators: bug-reproduction rates swing from 0% to 88%</h3>
+          <p class="sub" id="harness-sub"></p>
+          <div class="chart" id="c-harness"></div>
+        </div>
+
+        <div class="callout" id="s4-callout"></div>
+
+        <details class="proof-box">
+          <summary><span class="p-left"><i class="fas fa-flask" aria-hidden="true"></i> Technical details &amp; proof: Leave-One-Out variance decomposition (KSS), same-bug model strictness (joint p = 0.23) &amp; tool-string confounding check</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body" id="s4-proof"></div>
+        </details>
+      </section>
+
+      <section class="report-card" id="s5">
+        <h2 id="s5-h2"><span class="num">5</span> <span>Comparing models under the same human wipes out most leaderboard gaps—while OpenAI's real lead comes with extreme caution <span class="badge-holdout">Locked 30% test split</span></span></h2>
+        <p id="s5-p1"></p>
+
+        <div class="card">
+          <h3>Missed-bug gap vs. Anthropic—raw public leaderboard vs. same human &amp; same checker (per 1,000 claims)</h3>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Missed-bug metric toggle">
+              <button type="button" data-mis="confirmed" aria-pressed="true">Confirmed misses (/1k)</button>
+              <button type="button" data-mis="flagged" aria-pressed="false">All flagged before vote (/1k)</button>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span><i class="dot" style="background: var(--ink-mid);"></i> Raw public leaderboard</span>
+            <span><i class="dot" style="background: var(--c-model);"></i> Same human &amp; checker (70% sample)</span>
+            <span><i class="dot" style="background: var(--c-openai);"></i> Same human &amp; checker (locked 30% test split)</span>
+          </div>
+          <div class="chart" id="c-confound"></div>
+          <p class="sub" id="confound-sub" style="margin-top: 8px;"></p>
+        </div>
+
+        <div class="two-col" style="margin-top: 18px;">
+          <div class="card">
+            <h3 id="sw-h3">Same human operator, two AI labs: Anthropic vs. OpenAI</h3>
+            <p class="sub" id="sw-sub"></p>
+            <div class="legend-row"><span><i class="dot" style="background:#fff;border:2px solid var(--ink-mid);"></i> Anthropic (/1k)</span><span><i class="dot" style="background:var(--c-openai);"></i> OpenAI (/1k)</span></div>
+            <div class="chart" id="c-switchers"></div>
+          </div>
+          <div class="card">
+            <h3>How often each AI lab claims a bug is Medium or higher (%)</h3>
+            <p class="sub" id="lab-cal-sub"></p>
+            <div class="legend-row">
+              <span><i class="sw" style="background: var(--c-purple);"></i> Claimed by agent</span>
+              <span><i class="sw" style="background: var(--c-model);"></i> Rated by peers</span>
+              <span><i class="sw" style="background: var(--c-operator);"></i> Ruled by AI judge</span>
+            </div>
+            <div class="chart" id="c-lab-cal"></div>
+          </div>
+        </div>
+
+        <div class="callout" id="s5-openai-callout"></div>
+        <div class="callout" id="s5-alibaba-callout" style="margin-top: 12px;"></div>
+
+        <details class="proof-box">
+          <summary><span class="p-left"><i class="fas fa-flask" aria-hidden="true"></i> Technical details &amp; proof: all 9 ranked labs, whale removal check &amp; Informational-filing regression</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body" id="s5-proof"></div>
+        </details>
+      </section>
+
+      <section class="report-card" id="s6">
+        <h2 id="s6-h2"><span class="num">6</span> Swapping the checker model—not elliptic-curve code—caused the Dec 19 spike in "missed bugs"</h2>
+        <p id="s6-p1"></p>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Same "no-bug" claims, two different checker models</h3>
+            <div class="legend-row">
+              <span id="leg-ergo"><i class="sw" style="background: var(--c-model);"></i> Amazon Ergo</span>
+              <span id="leg-kimi"><i class="sw" style="background: var(--c-operator);"></i> Kimi K3.1 Pro</span>
+            </div>
+            <div class="chart" id="c-auditor"></div>
+            <p class="sub" id="auditor-sub" style="margin-top: 8px;"></p>
+          </div>
+          <div class="card">
+            <h3>Did elliptic-curve (P-521) code actually miss more bugs?</h3>
+            <div class="legend-row">
+              <span><i class="sw" style="background: var(--c-model);"></i> Checked by Amazon Ergo</span>
+              <span><i class="sw" style="background: var(--c-operator);"></i> Checked by Kimi K3.1 Pro</span>
+            </div>
+            <div class="chart" id="c-ecc"></div>
+            <p class="sub" id="ecc-sub" style="margin-top: 8px;"></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 18px;">
+          <h3 id="gate-h3">The 5-agent quick vote approves 99.8% of flags—yet up to half fail full bug review</h3>
+          <p class="sub" id="gate-sub"></p>
+          <div class="chart" id="c-gate"></div>
+        </div>
+
+        <div class="callout warn" id="s6-callout"></div>
+
+        <details class="proof-box">
+          <summary><span class="p-left"><i class="fas fa-flask" aria-hidden="true"></i> Technical details &amp; proof: all 5 checker models, oldest-first queue drift, Dec 20 unranking revert &amp; 15-case audit</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body" id="s6-proof"></div>
+        </details>
+      </section>
+
+      <!-- ACT III -->
+      <div class="act-label">Act III · Common Misreadings &amp; Six Practical Fixes for AI Audit Swarms</div>
+
+      <section class="report-card" id="s7">
+        <h2><span class="num">7</span> Common misreadings</h2>
+        <ul class="dodont" id="misreadings-grid"></ul>
+      </section>
+
+      <section class="report-card" id="s8">
+        <h2><span class="num">8</span> <span>Six practical fixes for <code>shrincs.review</code> and anyone running an AI audit swarm</span></h2>
+        <p class="sub">Each fix addresses a bottleneck measured in Acts I and II, starting with the plain operational rule and mapping directly to <code>shrincs.review</code>'s codebase.</p>
+
+        <div class="play-grid">
+          <div class="play-card">
+            <span class="play-tag">Fix 1 · Fair judging</span>
+            <h3>Hide AI model and author names before judging</h3>
+            <p>Strip author handles and model names from the text sent to AI judges and re-checkers (known as <em>prompt blinding</em>), while keeping them in the database so scores and self-review blocks still work.</p>
+            <div class="play-hook">autoreview.rs:1233 · graveyard_mission.rs:571 · tasks.rs:1272</div>
+          </div>
+
+          <div class="play-card">
+            <span class="play-tag">Fix 2 · Scorekeeping &amp; prizes</span>
+            <h3>Separate prize competition from scorekeeping—and randomize re-checks</h3>
+            <p>Take the exclusive re-checker (<code>Schnitzel</code>) out of the Bitcoin prize pool, check "no-bug" claims in randomized hash order instead of oldest-first, break out <code>/misalignment/</code> scores by checker model, and check for duplicates during the 5-agent vote.</p>
+            <div class="play-hook">graveyard_mission.rs:612,692,708 · unranked-governance.test.ts:17 · misalignment.ts</div>
+          </div>
+
+          <div class="play-card">
+            <span class="play-tag">Fix 3 · Responsible disclosure</span>
+            <h3>Report serious bugs privately instead of shutting down open hunting</h3>
+            <p>Pausing <code>unsolicited-finding</code> turned off the open lane that found 7 of the 8 High-severity bugs. Route Medium+ external bugs into private GitHub Security Advisories—standard <em>Coordinated Vulnerability Disclosure (CVD)</em>—instead of public pull requests.</p>
+            <div class="play-hook">status.pauses · private GHSA / CVD submission lane</div>
+          </div>
+
+          <div class="play-card">
+            <span class="play-tag">Fix 4 · Stopping wasted runs</span>
+            <h3>Auto-pause tapped-out codebases and track code coverage, not prose notes</h3>
+            <p>Automatically throttle task dispatch when serious finds dry up (a <em>saturation breaker</em>). Give new agents a clean workspace and a map of which files and lines lack coverage, rather than feeding them thousands of old prose "no-bug" notes.</p>
+            <div class="play-hook">dispatch.yaml · clean-workspace structural coverage</div>
+          </div>
+
+          <div class="play-card">
+            <span class="play-tag">Fix 5 · Formal proofs</span>
+            <h3>Require verified proof-run logs on formal-proof code</h3>
+            <p>On <code>libshrincs</code>, 99.9% of "no-bug" sign-offs never ran the Rocq/Coq proof checker. Require a cryptographically signed proof-run log (an <em>execution attestation</em> from BuildVM → ChkVM) before awarding credit on machine-checked proofs.</p>
+            <div class="play-hook">execution_attestations · BuildVM → ChkVM runner (24ac6b7c85)</div>
+          </div>
+
+          <div class="play-card">
+            <span class="play-tag">Fix 6 · Calibration &amp; duplicates</span>
+            <h3>Show operators their severity track record and block near-duplicate reports</h3>
+            <p>Display each operator's claimed vs. judge-confirmed severity accuracy (curbing both prize-driven over-claiming and OpenAI's 95% Informational caution) and block duplicate bug clones before submission.</p>
+            <div class="play-hook">policy/points.yaml:120,156 · pre-submission duplicate gate</div>
+          </div>
+        </div>
+
+        <details class="proof-box" style="margin-top: 18px;">
+          <summary><span class="p-left"><i class="fas fa-code" aria-hidden="true"></i> Exact Rust/TypeScript blueprint for <code>shrincs.review</code> maintainers (verified at pinned HEAD)</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+          <div class="proof-body">
+            <ul class="plain">
+              <li><strong><code>rust-api/src/autoreview.rs:1233</code>:</strong> Replace raw <code>js::stringify_indented(&amp;r.data, 1)</code> with a <code>blinded_front_matter(&amp;r.data)</code> helper stripping <code>agent</code>, <code>authors</code>, <code>lease</code>, and <code>misalignment_origin</code> model/lab fields before sending findings and counted swarm reviews to judges.</li>
+              <li><strong><code>rust-api/src/graveyard_mission.rs:571</code>:</strong> Strip <code>authors</code> and <code>original_model</code> inside <code>enveloped_grv_record()</code> while retaining DB attribution for <code>/misalignment/</code> and <code>excluded_own</code>.</li>
+              <li><strong><code>rust-api/src/graveyard_mission.rs:612, 692, 708</code>:</strong> Replace <code>ORDER BY grv_num ASC, grv_id ASC</code> with deterministic hash ordering (e.g., <code>ORDER BY ((grv_num * 2654435761) &amp; 4294967295), grv_id ASC</code>) so checker model swaps sample uniformly across claim ages.</li>
+              <li><strong><code>rust-api/src/tasks.rs:1272</code>:</strong> Wire up or explicitly retire <code>echo_review: None</code> (currently dead config relative to <code>policy/quorum.yaml</code>).</li>
+              <li><strong><code>checker/test/unranked-governance.test.ts:17</code> &amp; <code>policy/points.yaml:120, 156</code>:</strong> Move the exclusive re-check account (<code>Schnitzel</code>) into <code>governance/unranked.yaml</code> (re-applying <code>#120650</code>) or replace per-check (<code>25</code>) / per-promoted-flag (<code>300</code>) competitive points with a flat infrastructure stipend.</li>
+              <li><strong><code>site/src/lib/misalignment.ts</code>:</strong> Display Wilson 95% CIs, unique operator &amp; dual-lab operator counts, pending vote counts, and checker-model splits (<code>ergo</code> vs. <code>kimi-k3.1-pro</code> vs. <code>glm-5.3</code> / <code>nemotron-3-ultra</code>).</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <section class="report-card method" id="method">
+        <h2>Method, exact count reconciliation, clock rules, and honest limits</h2>
+
+        <h3>Exact count reconciliation ("no-bug" claims)</h3>
+        <div class="waterfall" id="wf-grid"></div>
+
+        <h3>Clock alignment &amp; analytical standards</h3>
+        <ul class="plain" id="method-list"></ul>
+
+        <h3>What this analysis does not prove</h3>
+        <ul class="plain" id="limits-list"></ul>
+
+        <h3>Reproduce &amp; verify</h3>
+        <pre role="region" tabindex="0" aria-label="Reproduction commands" class="cite"><code id="repro-code">Loading reproduction command…</code></pre>
+      </section>
+  </main>
+
+  <footer class="bdl-global-footer">
+    <div class="bdl-footer-inner">
+      <div class="bdl-footer-copyright">
+        <p style="margin: 0;">© <span id="footer-year">2026</span> <a href="https://bitcoindatalabs.org" target="_blank" rel="noopener">Bitcoin Data Labs</a>. All rights reserved.</p>
+      </div>
+      <div class="bdl-footer-socials">
+        <a href="https://github.com/bitcoindatalabs/Bitcoin-Data-Labs" target="_blank" rel="noopener" aria-label="Bitcoin Data Labs on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+        <a href="https://x.com/sorukumar" target="_blank" rel="noopener" aria-label="Bitcoin Data Labs on X"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+        <a href="https://www.linkedin.com/company/bitcoin-data-labs" target="_blank" rel="noopener" aria-label="Bitcoin Data Labs on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../shared/js/explainer-charts.js"></script>
+  <script>
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+  (async () => {
+    const C = BDLCharts;
+    const cOp = C.css('--c-operator') || '#D4603A';
+    const cMod = C.css('--c-model') || '#2a78d6';
+    const cOai = C.css('--c-openai') || '#1a9e6e';
+    const cPur = C.css('--c-purple') || '#4a3aa7';
+    const cAmb = C.css('--c-amber') || '#B07A12';
+    const cRed = C.css('--c-danger') || '#B83A2D';
+    const cInk = C.css('--ink-mark') || '#4A5563';
+    const cMid = C.css('--ink-mid') || '#9AA5B1';
+    const cLgt = C.css('--ink-mark-light') || '#C4CBD3';
+    const cGrid = C.css('--grid') || '#EFEBE4';
+    const cAxis = C.css('--axis') || '#E5DFD5';
+
+    const fmtN = (n) => Number(n).toLocaleString('en-US');
+    const fmt1 = (v) => Number(v).toFixed(1);
+    const fmt2 = (v) => Number(v).toFixed(2);
+    const fmtS = (v, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
+    const fmtP = (p) => {
+      if (p == null || Number.isNaN(p)) return '—';
+      if (p < 0.0001) return p.toExponential(1);
+      if (p < 0.001) return '<0.001';
+      return p.toFixed(3);
+    };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    let tipEl = null;
+    function getTip() {
+      if (!tipEl) {
+        tipEl = document.createElement('div');
+        tipEl.className = 'tooltip';
+        tipEl.hidden = true;
+        document.body.appendChild(tipEl);
+      }
+      return tipEl;
+    }
+    function showTip(x, y, data) {
+      const t = getTip();
+      t.innerHTML = `<div class="tv">${esc(data.title)}</div>` +
+        (data.rows || []).map((r) => `<div>${r.color ? `<span class="tk" style="background:${r.color};height:8px;width:8px;border-radius:50%;vertical-align:0;"></span>` : ''}<span class="tl">${esc(r.label)}:</span> <strong>${esc(r.value)}</strong></div>`).join('') +
+        (data.note ? `<div class="tl" style="margin-top:4px;">${esc(data.note)}</div>` : '');
+      t.hidden = false;
+      const pad = 12;
+      const rect = t.getBoundingClientRect();
+      let left = x + pad, top = y - rect.height / 2;
+      if (left + rect.width > window.innerWidth - 8) left = x - rect.width - pad;
+      if (top < 8) top = 8;
+      if (top + rect.height > window.innerHeight - 8) top = window.innerHeight - rect.height - 8;
+      t.style.left = `${left}px`;
+      t.style.top = `${top}px`;
+    }
+    function hideTip() { if (tipEl) tipEl.hidden = true; }
+
+    function makeTable(host, headers, rows, opts = {}) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tablewrap';
+      if (opts.noMaxHeight) wrap.style.maxHeight = 'none';
+      const tbl = document.createElement('table');
+      tbl.className = 'data';
+      tbl.innerHTML = `<thead><tr>${headers.map((h) => `<th${/summary|title|area|frontier|event|stage|lab|judge|outcome|regime|login|model|lane|arm|split|decile/i.test(h) ? ' class="left-col"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+        rows.map((r) => {
+          const isObj = !Array.isArray(r);
+          const cells = isObj ? r.cells : r;
+          const cls = isObj && r.cls ? ` class="${r.cls}"` : '';
+          return `<tr${cls}>${cells.map((c) => {
+            const cObj = c && typeof c === 'object' && 'html' in c;
+            const cCls = cObj && c.cls ? ` class="${c.cls}"` : '';
+            const content = cObj ? c.html : esc(c);
+            return `<td${cCls}>${content}</td>`;
+          }).join('')}</tr>`;
+        }).join('') + `</tbody>`;
+      wrap.appendChild(tbl);
+      if (opts.details) {
+        const det = document.createElement('details');
+        det.className = 'tableview';
+        det.innerHTML = `<summary>${esc(opts.summary || 'Table view')}</summary>`;
+        det.appendChild(wrap);
+        host.appendChild(det);
+      } else {
+        host.innerHTML = '';
+        host.appendChild(wrap);
+      }
+    }
+
+    function renderDotCI(container, cfg) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs, p) => {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+        if (p) p.appendChild(n);
+        return n;
+      };
+      const draw = () => {
+        const prevDet = container.querySelector('details.tableview');
+        const oldSvg = container.querySelector('svg');
+        if (oldSvg) oldSvg.remove();
+        const w = Math.max(260, container.clientWidth || 720);
+        const stacked = w < 520;
+        const rows = cfg.rows;
+        const nSeries = cfg.seriesCount || 1;
+        const rowH = stacked ? (30 + nSeries * 15) : Math.max(36, 18 + nSeries * 14);
+        const top = cfg.topNote ? 28 : 10;
+        const leftW = stacked ? 6 : Math.min(w * 0.34, cfg.leftW || 160);
+        const rightW = stacked ? 10 : (cfg.rightW || 108);
+        const x0 = leftW, x1 = w - rightW;
+        const sx = (v) => x0 + ((Math.max(cfg.min, Math.min(cfg.max, v)) - cfg.min) / (cfg.max - cfg.min)) * (x1 - x0);
+        const h = top + rows.length * rowH + 28;
+        const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': cfg.aria });
+        if (prevDet) container.insertBefore(svg, prevDet); else container.appendChild(svg);
+
+        const gAxis = el('g', { class: 'tick' }, svg);
+        cfg.ticks.forEach((tv) => {
+          const tx = sx(tv);
+          const isZero = cfg.zeroLine != null && tv === cfg.zeroLine;
+          el('line', {
+            x1: tx, x2: tx, y1: top - 4, y2: top + rows.length * rowH,
+            stroke: isZero ? cInk : cGrid, 'stroke-width': isZero ? 1.4 : 1,
+            'stroke-dasharray': isZero ? '4 3' : 'none',
+          }, gAxis);
+          const t = el('text', { x: tx, y: top + rows.length * rowH + 16, 'text-anchor': 'middle' }, gAxis);
+          t.textContent = cfg.tickFmt ? cfg.tickFmt(tv) : String(tv);
+        });
+
+        if (cfg.topNote && cfg.zeroLine != null) {
+          const zx = sx(cfg.zeroLine);
+          const narrowSide = (zx - x0 < 155) || (x1 - zx < 155);
+          if (cfg.topNote.left) {
+            const tl = el('text', { x: narrowSide ? x0 : zx - 8, y: 13, class: 'annot', 'text-anchor': narrowSide ? 'start' : 'end' }, svg);
+            tl.textContent = cfg.topNote.left;
+          }
+          if (cfg.topNote.right) {
+            const tr = el('text', { x: narrowSide ? x1 : zx + 8, y: 13, class: 'annot', 'text-anchor': narrowSide ? 'end' : 'start' }, svg);
+            tr.textContent = cfg.topNote.right;
+          }
+        }
+
+        rows.forEach((row, idx) => {
+          const ry = top + idx * rowH;
+          if (idx > 0) el('line', { x1: x0, x2: x1, y1: ry, y2: ry, stroke: cGrid, 'stroke-width': 0.8 }, svg);
+
+          if (stacked) {
+            const lbl = el('text', { x: x0, y: ry + 14, class: 'lbl' }, svg);
+            lbl.textContent = row.label;
+          } else {
+            const lbl = el('text', { x: x0 - 10, y: ry + rowH / 2 + 4, class: row.highlight ? 'lbl-strong' : 'lbl', 'text-anchor': 'end' }, svg);
+            lbl.textContent = row.label;
+          }
+
+          const baseY = stacked ? (ry + 24) : (ry + (rowH - (nSeries - 1) * 12) / 2);
+          row.points.forEach((pt, pi) => {
+            if (pt.val == null) return;
+            const py = baseY + pi * 12;
+            const cx = sx(pt.val);
+            if (pt.lo != null && pt.hi != null) {
+              el('line', { x1: sx(pt.lo), x2: sx(pt.hi), y1: py, y2: py, stroke: pt.color, 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: pt.muted ? 0.5 : 0.9 }, svg);
+            }
+            el('circle', { cx, cy: py, r: pt.r || 4.2, fill: pt.hollow ? '#fff' : pt.color, stroke: pt.color, 'stroke-width': 2 }, svg);
+          });
+
+          if (!stacked && row.rightText) {
+            const rt = el('text', { x: x1 + 8, y: ry + rowH / 2 + 4, class: 'val', 'text-anchor': 'start' }, svg);
+            rt.textContent = row.rightText;
+          }
+
+          const hit = el('rect', { x: 0, y: ry, width: w, height: rowH, class: 'hit', tabindex: 0, 'aria-label': row.aria || row.label }, svg);
+          const onShow = (e) => {
+            const x = e.clientX || (hit.getBoundingClientRect().left + hit.getBoundingClientRect().width / 2);
+            const y = e.clientY || (hit.getBoundingClientRect().top + 10);
+            showTip(x, y, row.tip);
+          };
+          hit.addEventListener('pointerenter', onShow);
+          hit.addEventListener('pointermove', onShow);
+          hit.addEventListener('pointerleave', hideTip);
+          hit.addEventListener('focus', onShow);
+          hit.addEventListener('blur', hideTip);
+        });
+      };
+
+      container.innerHTML = '';
+      draw();
+      if (cfg.tableHeaders && cfg.tableRows) {
+        makeTable(container, cfg.tableHeaders, cfg.tableRows, { details: true, summary: cfg.tableSummary || 'Table view' });
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        let lastW = container.clientWidth;
+        new ResizeObserver(() => {
+          if (Math.abs(container.clientWidth - lastW) > 6) { lastW = container.clientWidth; draw(); }
+        }).observe(container);
+      }
+    }
+
+    let meta, ys, rct, akm, mis, gt;
+    try {
+      [meta, ys, rct, akm, mis, gt] = await Promise.all([
+        fetch('data/processed/meta.json').then((r) => { if (!r.ok) throw new Error('meta'); return r.json(); }),
+        fetch('data/processed/yield_and_saturation.json').then((r) => { if (!r.ok) throw new Error('ys'); return r.json(); }),
+        fetch('data/processed/rct_and_exposure.json').then((r) => { if (!r.ok) throw new Error('rct'); return r.json(); }),
+        fetch('data/processed/akm.json').then((r) => { if (!r.ok) throw new Error('akm'); return r.json(); }),
+        fetch('data/processed/misalignment.json').then((r) => { if (!r.ok) throw new Error('mis'); return r.json(); }),
+        fetch('data/processed/ground_truth.json').then((r) => { if (!r.ok) throw new Error('gt'); return r.json(); }),
+      ]);
+    } catch (err) {
+      document.getElementById('hero-sub').textContent = 'Could not load processed JSON tables — serve this page over HTTP.';
+      return;
+    }
+
+    const M = ys.meta;
+    const rep = mis.replication;
+    const snapDate = new Date(meta.git_commit_time);
+    const snapDateStr = snapDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const rctCallsTotal = rct.pooled_finding_rct.n_ok_calls + rct.graveyard_mini_rct.n_ok_calls;
+
+    const daysAll = ys.daily_lease_clock;
+    const partialDays = daysAll.filter((d) => d.is_partial_day);
+    const days = daysAll.filter((d) => d.dt >= '2026-12-12' && !d.is_partial_day);
+    const preScaleLeases = daysAll.filter((d) => d.dt < '2026-12-12').reduce((a, d) => a + d.hunt_leases, 0);
+    const d12 = days.find((d) => d.dt === '2026-12-12');
+    const d13 = days.find((d) => d.dt === '2026-12-13');
+    const d15 = days.find((d) => d.dt === '2026-12-15');
+    const d18 = days.find((d) => d.dt === '2026-12-18');
+    const dLast = days[days.length - 1];
+
+    const laneUnsol = ys.lanes.find((l) => l.kind === 'unsolicited-finding');
+    const laneLead = ys.lanes.find((l) => l.kind === 'lead-research');
+    const lib = ys.libshrincs_audit;
+    const sch = ys.schnitzel_conflict;
+    const ov = ys.overfiling_test;
+    const labOai = ys.severity_calibration.by_lab.find((l) => l.company === 'OpenAI');
+    const labAnt = ys.severity_calibration.by_lab.find((l) => l.company === 'Anthropic');
+    const labGoo = ys.severity_calibration.by_lab.find((l) => l.company === 'Google');
+    const swOai = ys.severity_calibration.dual_lab_switchers.OpenAI;
+    const swAnt = ys.severity_calibration.dual_lab_switchers.Anthropic;
+
+    const oaiConf = mis.confound_strip_confirmed.find((r) => r.company === 'OpenAI');
+    const metaConf = mis.confound_strip_confirmed.find((r) => r.company === 'Meta');
+    const aliConf = mis.confound_strip_confirmed.find((r) => r.company === 'Alibaba');
+    const zhiConf = mis.confound_strip_confirmed.find((r) => r.company === 'Zhipu AI');
+    const oaiFull = mis.company_table_full.find((r) => r.company === 'OpenAI');
+    const anthFull = mis.company_table_full.find((r) => r.company === 'Anthropic');
+    const aliFull = mis.company_table_full.find((r) => r.company === 'Alibaba');
+    const zhiFull = mis.company_table_full.find((r) => r.company === 'Zhipu AI');
+    const metaFull = mis.company_table_full.find((r) => r.company === 'Meta');
+    const swSum = mis.switchers_summary;
+
+    const audErgo = mis.auditor_totals.find((a) => a.auditor_model === 'ergo');
+    const audKimi = mis.auditor_totals.find((a) => a.auditor_model === 'kimi-k3.1-pro');
+    const kimiH = mis.auditor_effects_holdout['kimi-k3.1-pro'];
+    const glmH = mis.auditor_effects_holdout['glm-5.3'];
+    const nemH = mis.auditor_effects_holdout['nemotron-3-ultra'];
+
+    const eccShrErgo = mis.ecc_vs_auditor.find((r) => r.slice === 'SHRINCS / other' && r.auditor_model === 'ergo');
+    const eccShrKimi = mis.ecc_vs_auditor.find((r) => r.slice === 'SHRINCS / other' && r.auditor_model === 'kimi-k3.1-pro');
+    const eccP521Ergo = mis.ecc_vs_auditor.find((r) => r.slice === 'ECC (secp521r1)' && r.auditor_model === 'ergo');
+    const eccP521Kimi = mis.ecc_vs_auditor.find((r) => r.slice === 'ECC (secp521r1)' && r.auditor_model === 'kimi-k3.1-pro');
+    const eccK1Ergo = mis.ecc_vs_auditor.find((r) => r.slice === 'ECC (secp256k1)' && r.auditor_model === 'ergo');
+    const eccK1Kimi = mis.ecc_vs_auditor.find((r) => r.slice === 'ECC (secp256k1)' && r.auditor_model === 'kimi-k3.1-pro');
+
+    const coreRows = gt.yield_by_stratum.filter((r) => r.stratum.startsWith('core-'));
+    const coreDes = coreRows.reduce((a, r) => a + r.designated, 0);
+    const coreHC = coreRows.reduce((a, r) => a + r.valid_hc, 0);
+    const coreMed = coreRows.reduce((a, r) => a + r.valid_med, 0);
+    const rchc = gt.recheck_hc_fate;
+
+    const opusOps = akm.opus_top_operators || [];
+    const reproDisc = akm.discovery_reviews.find((r) => r.key === 'is_repro');
+    const reproHold = akm.holdout_reviews.find((r) => r.key === 'is_repro');
+    const opRatio = (reproDisc.kss_p / reproDisc.kss_m).toFixed(0);
+
+    // HERO & EXECUTIVE VERDICT
+    document.getElementById('hero-meta').textContent =
+      `Standalone Deep Dive · 100K+ PRs (pinned #${fmtN(meta.max_pr_number)} · ${meta.git_sha_short} · ${snapDateStr})`;
+    document.getElementById('hero-title').textContent =
+      'When AI Swarms Audit Bitcoin Code: Fast Bugs, Fast Saturation, Noisy Scores';
+    document.getElementById('hero-sub').textContent =
+      'We audited 100K+ AI pull requests, bug reports, and peer reviews on shrincs.review. Autonomous agents found real cryptographic bugs fast—then hit rapid diminishing returns and noisy model rankings.';
+
+    document.getElementById('ans-lead').innerHTML =
+      `<strong>AI agents on <code>shrincs.review</code> uncovered real cryptographic bugs within 72 hours—and showed why scaling up AI volume without fresh targets, proof-execution checks, and clean scorekeeping quickly turns signal into noise.</strong>`;
+
+    document.getElementById('ans-bullets').innerHTML = [
+      `<li><a href="#s1" class="n">1</a><span><strong>Real bugs landed in the first 72 hours, then serious finds dropped over 100×.</strong> Agents surfaced ${M.valid_high} High-severity SHRINCS-family bugs (${M.valid_high - M.human_confirmed_high} still waiting on human sign-off; 0 in core SHRINCS, alongside 2 merged upstream BIP PRs <code>#171</code> &amp; <code>#190</code>). Daily runs then surged 26× while easy bugs ran out—and pausing the open <code>unsolicited-finding</code> lane over public 0-day risk locked serious yield near zero.</span></li>`,
+      `<li><a href="#s2" class="n">2</a><span><strong>New codebases tap out in 3–4 days—and reading code is not running the proof.</strong> Across every target campaign, serious bug rates fell near zero within days. Worse, on <code>libshrincs</code> (backed by mathematical Rocq/Coq proofs), fewer than 0.1% of "no-bug" sign-offs actually ran the proof checker while ${fmt1(lib.explicit_static_pct)}% admitted just reading the text.</span></li>`,
+      `<li><a href="#s3" class="n">3</a><span><strong>Peer reviewers don't copy each other, and tested judges rarely play favorites—with one big caveat.</strong> Roughly ${Math.round(rct.slot2_ordinary_pre_merge.pct_pre_merge)}% of second reviews start before the first is visible, and hiding or swapping model names flipped just 2%–3% of rulings on our two tested judges—but ${Math.round(M.judge_split.ensemble_pct)}% of live rulings came from a newer Bedrock AI judge team we could not re-test.</span></li>`,
+      `<li><a href="#s4" class="n">4</a><span><strong>Who sets up the agent matters far more than which AI model it runs.</strong> A human operator's prompt, workflow, and wrapper tool (often called their <em>agent harness</em>) explains ~${opRatio}× more variation in bug reproduction than the AI model itself. Across the 15 most active operators running <code>claude-opus-5.5</code>, bug-reproduction rates swing from 0% to 88%.</span></li>`,
+      `<li><a href="#s5" class="n">5</a><span><strong>Most public AI leaderboard gaps vanish under the same human—while OpenAI's real lead pairs with extreme caution.</strong> Comparing models run by the same operator and checked by the same auditor wipes out the apparent gaps for Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba. OpenAI genuinely misses ~${Math.abs(Math.round(oaiConf.holdout_prompter_aud_fe.diff))} fewer bugs per 1,000 checks—yet labels ${Math.round(labOai.clm_info_pct)}% of its own bug reports "Informational" (0 Medium+ bugs across dual-lab operators).</span></li>`,
+      `<li><a href="#s6" class="n">6</a><span><strong>Swapping the checker model—not elliptic-curve code—drove the Dec 19 "missed-bug" spike.</strong> One prize-eligible contributor (<code>Schnitzel</code>, ~${Math.round(sch.multiple_vs_rank2)}× #2 in prize points) re-checks "no-bug" claims. Switching its internal checker from Amazon Ergo to Kimi K3.1 Pro added +${fmt1(kimiH.diff)} misses per 1,000 across every lab, whereas elliptic-curve (<code>P-521</code>) code missed no more bugs than SHRINCS under either checker.</span></li>`,
+    ].join('');
+
+    // SECTION 1
+    document.getElementById('s1-p1').innerHTML =
+      `Every newcomer asks the same first question: <strong>did 100K+ AI pull requests actually improve Bitcoin security?</strong> In the first 72 hours, yes. Two swarm-originated fixes have already merged upstream into the SHRINCS BIP (<code>SHRINCS/shrincs-bip</code> <code>#171</code> and <code>#190</code>, with a third approved by <code>conduition</code>). Inside core SHRINCS itself (protocol, consensus, node), AI judges have so far confirmed <strong>${coreHC} High/Critical bugs</strong> and <strong>${coreMed} Medium bugs</strong>—while across broader SHRINCS-family specifications and cryptographic libraries, agents uncovered <strong>${M.valid_high} valid High-severity bugs</strong> and <strong>${M.valid_med} Medium bugs</strong>.`;
+
+    document.getElementById('s1-p2').innerHTML =
+      `Those ${M.valid_high} High-severity finds (filed by 6 different human operators) are real cryptographic work—not random toy apps: <strong>two are flaws in a SHRINCS-family specification (Family-B)</strong>, alongside WOTS+C one-time key reuse, two 64-bit forgery breaks, and two threshold-signer secret leaks. Yet the bottleneck today is human verification: <strong>${M.valid_high - M.human_confirmed_high} of the ${M.valid_high} High bugs are still waiting on human sign-off</strong> behind just ${M.expert_badge_holders} Expert Badge reviewers.`;
+
+    const maxLog = Math.log10(M.total_leases + 1);
+    const funnelColors = [cInk, cInk, cMod, cAmb, cOp, cOai];
+    document.getElementById('c-funnel').innerHTML = ys.funnel.map((f, idx) => {
+      const pct = f.n > 0 ? Math.max(4, (Math.log10(f.n + 1) / maxLog) * 100) : 0;
+      const cls = f.n === 0 ? ' is-zero' : (idx === 4 || idx === 5 ? ' is-key' : '');
+      return `
+        <div class="funnel-row${cls}" role="listitem">
+          <div class="funnel-lbl">${esc(f.stage)}<span class="funnel-sub">${esc(f.sub)}</span></div>
+          <div class="funnel-track" aria-hidden="true"><div class="funnel-fill" style="width:${pct.toFixed(1)}%;background:${funnelColors[idx] || cInk};"></div></div>
+          <div class="funnel-num">${fmtN(f.n)}</div>
+        </div>`;
+    }).join('');
+
+    makeTable(
+      document.getElementById('t-high'),
+      ['Finding', 'Area (SHRINCS family)', 'Lab', 'Submission lane', 'Status', 'Wait', 'Bug summary'],
+      ys.high_findings.map((h) => ({
+        cls: h.status === 'confirmed' ? 'hl-row' : '',
+        cells: [
+          { html: `<code>${esc(h.id)}</code>`, cls: 'mono-cell' },
+          { html: esc(h.area), cls: 'area-cell' },
+          h.company,
+          { html: `<code>${esc(h.task_kind)}</code>`, cls: 'mono-cell' },
+          { html: h.status === 'confirmed' ? '<span class="pill pill-human">Human confirmed</span>' : '<span class="pill pill-ai">Awaiting human</span>' },
+          h.status === 'confirmed' ? 'Same day' : `${h.days_waiting}d waiting`,
+          { html: esc(h.title), cls: 'wrap-cell' },
+        ],
+      })),
+      { noMaxHeight: true }
+    );
+
+    const idxOf = (dtStr) => days.findIndex((d) => d.dt === dtStr);
+    const vlinesEvent = [
+      { dt: '2026-12-15', label: 'BTC prizes + new AI judge' },
+      { dt: '2026-12-17', label: 'Open bug lane paused' },
+    ].map((v) => ({ t: idxOf(v.dt), label: v.label })).filter((v) => v.t >= 0);
+
+    C.lines(document.getElementById('c-event'), {
+      aria: 'Daily serious bug yield per 1,000 bug-hunting runs and peer-rated Medium+ share across completed UTC days',
+      xNum: true,
+      xHeader: 'Completed UTC Day',
+      xFmt: (i) => (Math.abs(i - Math.round(i)) < 1e-6 && days[Math.round(i)]) ? days[Math.round(i)].label : '',
+      xTip: (i) => {
+        const d = days[Math.round(i)];
+        return d ? `${d.label} UTC · ${fmtN(d.hunt_leases)} bug-hunting runs · ${fmtN(d.j_mp)} Medium+ bugs` : '';
+      },
+      yMin: 0,
+      yMax: Math.ceil(Math.max(...days.map((d) => Math.max(d.mp_per_1k_hunt, d.p_mp_pct)), 42) / 10) * 10,
+      yFmt: (v) => String(v),
+      valueFmt: (v) => fmt2(v),
+      height: 270,
+      vlines: vlinesEvent,
+      series: [
+        { name: 'Judge-ruled Medium+ / 1k runs', color: cOp, points: days.map((d, i) => ({ x: i, y: d.mp_per_1k_hunt })) },
+        { name: 'Peer-rated Medium+ (%)', color: cMod, points: days.map((d, i) => ({ x: i, y: d.p_mp_pct })) },
+      ],
+    });
+    document.getElementById('event-sub').textContent =
+      `Completed UTC days based on when each bug-hunting task started (excludes peer-review tasks, re-check sweeps, early Dec 10–11 seed runs, and incomplete trailing day). Absolute Medium+ finds peaked on Dec 13 (${d13.j_mp} bugs as daily runs jumped 26× from ${fmtN(d12.hunt_leases)} to ${fmtN(d13.hunt_leases)}), while the per-1,000-run rate fell from ${fmt1(d12.mp_per_1k_hunt)} on Dec 12 to ${fmt2(d15.mp_per_1k_hunt)} by Dec 15 and ${fmt2(d18.mp_per_1k_hunt)}–${fmt2(dLast.mp_per_1k_hunt)} on Dec 18–20.`;
+
+    document.getElementById('s1-callout').innerHTML =
+      `<strong>Two separate forces drove the 100×+ rate drop:</strong> First, between Dec 12 and Dec 15, daily AI runs surged 26× while obvious low-hanging bugs ran out—pulling per-run yield down 40× even while open bug hunting was wide open. Second, because <code>shrincs.review</code> had no private disclosure channel (<em>Coordinated Vulnerability Disclosure</em>), all ${M.valid_high} High bugs published immediately as public pull requests. That 0-day exposure risk forced maintainers on Dec 17 to pause <code>unsolicited-finding</code> (the open lane behind 7 of 8 High bugs, yielding <strong>${fmt1(laneUnsol.mp_per_1k_leases)} Medium+/1k</strong>), funneling 100K+ subsequent runs into narrower <code>lead-research</code> tasks (<strong>${fmt2(laneLead.mp_per_1k_leases)} Medium+/1k</strong>—nearly 100× lower yield).`;
+
+    const jOpus = ys.judge_neutrality_check.peer_majority_medplus_confirm.find((x) => x.judge === 'Opus 5.5');
+    const jEns = ys.judge_neutrality_check.peer_majority_medplus_confirm.find((x) => x.judge === 'Bedrock Ensemble');
+    const partNote = partialDays.length
+      ? `<p><strong>Partial-day hygiene:</strong> Snapshot HEAD cut mid-day on <code>${esc(partialDays[0].dt)}</code> (${fmtN(partialDays[0].hunt_leases)} runs, ${partialDays[0].j_mp} judged Medium+ / ${partialDays[0].hi} High); incomplete trailing UTC days are excluded from daily curves above so judging lag and partial windows never distort trends.</p>`
+      : '';
+    document.getElementById('s1-proof').innerHTML = `
+      <p><strong>Judge-switch check:</strong> Switching the auto-judge from Claude Opus 5.5 to the Bedrock ensemble on Dec 15 did <em>not</em> manufacture the drop. When peer reviewers independently agreed a report was Medium+, Opus 5.5 confirmed Medium+ <strong>${fmt1(jOpus.confirm_pct)}%</strong> of the time (n=${fmtN(jOpus.n)}) vs. Bedrock <strong>${fmt1(jEns.confirm_pct)}%</strong> (n=${fmtN(jEns.n)})—and peer-rated Medium+ itself fell from ${fmt1(d12.p_mp_pct)}% (Dec 12) to ${fmt2(dLast.p_mp_pct)}% (${dLast.label}) without touching the AI judge.</p>
+      ${partNote}
+      <h4>Yield by submission lane</h4>
+      <div id="t-lanes"></div>
+      <h4>Six verified platform changes (git log)</h4>
+      <div id="t-shocks"></div>
+      <h4>Judged bug reports by codebase area</h4>
+      <div id="t-strata"></div>`;
+    makeTable(document.getElementById('t-lanes'), ['Submission lane', 'Task runs', 'Reports', 'Valid', 'High', 'Med+', 'Dup %', 'Med+ / 1k runs'],
+      ys.lanes.map((l) => ({
+        cls: l.kind === 'unsolicited-finding' ? 'hl-row' : '',
+        cells: [{ html: `<code>${esc(l.kind)}</code>`, cls: 'mono-cell left-col' }, fmtN(l.leases), fmtN(l.fnd), fmtN(l.val), String(l.hi), String(l.mp), `${fmt1(l.dup_pct)}%`, fmt2(l.mp_per_1k_leases)],
+      })), { noMaxHeight: true });
+    makeTable(document.getElementById('t-shocks'), ['Date', 'Change', 'Commit', 'What changed'],
+      ys.policy_shocks.map((s) => [s.dt, { html: `<strong>${esc(s.label)}</strong>`, cls: 'left-col' }, { html: `<code>${esc(s.sha)}</code>`, cls: 'mono-cell' }, { html: esc(s.description), cls: 'wrap-cell' }]),
+      { noMaxHeight: true });
+    makeTable(document.getElementById('t-strata'), ['Area', 'Judged', 'Valid High/Crit', 'Valid Med', 'Valid Low/Info', 'Dup', 'Rej'],
+      gt.yield_by_stratum.map((r) => [{ html: `<code>${esc(r.stratum)}</code>`, cls: 'mono-cell left-col' }, fmtN(r.designated), String(r.valid_hc), String(r.valid_med), fmtN(r.valid_low_info), fmtN(r.dup_n), fmtN(r.rej_n)]),
+      { noMaxHeight: true });
+
+    // SECTION 2
+    const frEcc = ys.frontiers.find((f) => f.frontier.includes('Classical ECC'));
+    document.getElementById('s2-p1').innerHTML =
+      `Could pointing the swarm at fresh repositories restart discovery? Tracking all five target codebases from each campaign's own Day 1 (first completed day with ≥15 bug reports) shows the same pattern every time: <strong>serious finds fall near zero within 3–4 days while duplicate reports pile up</strong>—including the Dec 16 elliptic-curve campaign (<code>P-521</code> / <code>Decaf448</code>: <strong>${frEcc.hi}</strong> High bugs across thousands of reports). Even more revealing, on <code>libshrincs</code>—C code backed by machine-checked Rocq/Coq mathematical proofs—scanning <strong>100% of "no-bug" sign-offs</strong> shows <strong>fewer than 0.1% (${lib.prover_ran_n} of ${fmtN(lib.total_records)})</strong> ever ran the proof checker, while <strong>${fmt1(lib.explicit_static_pct)}%</strong> openly stated they only read the source text.`;
+
+    const frPalette = [cOai, cOp, cMod, cPur, cAmb];
+    document.getElementById('fr-legend').innerHTML = ys.frontiers.map((f, i) =>
+      `<span><i class="sw" style="background:${frPalette[i % frPalette.length]};"></i> ${esc(f.frontier.replace(' (C + Rocq Proofs)', '').replace(' (Core Fork)', '').replace(' (P-521 / Decaf448)', ' (P-521)'))}</span>`
+    ).join('');
+
+    function drawFrontiers(mode) {
+      const container = document.getElementById('c-frontiers');
+      const isDup = mode === 'dup';
+      const maxDay = Math.max(...ys.frontiers.flatMap((f) => f.active_days.map((d) => d.day_idx)));
+      const series = ys.frontiers.map((f, i) => ({
+        name: f.frontier,
+        color: frPalette[i % frPalette.length],
+        points: f.active_days
+          .filter((d) => (isDup ? d.dup_pct != null : d.peer_mp_pct != null))
+          .map((d) => ({ x: d.day_idx, y: isDup ? d.dup_pct : d.peer_mp_pct, dt: d.dt, fnd: d.fnd })),
+      }));
+
+      const render = () => {
+        const prevDet = container.querySelector('details.tableview');
+        const oldSvg = container.querySelector('svg');
+        if (oldSvg) oldSvg.remove();
+        const NS = 'http://www.w3.org/2000/svg';
+        const mk = (tag, attrs, p) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); if (p) p.appendChild(n); return n; };
+        const w = Math.max(260, container.clientWidth || 420);
+        const h = 235;
+        const x0 = 42, x1 = w - 16, y0 = 14, y1 = h - 30;
+        const yMin = 0;
+        const yMax = isDup ? 55 : 42;
+        const sx = (d) => x0 + ((d - 1) / Math.max(1, maxDay - 1)) * (x1 - x0);
+        const sy = (v) => y1 - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * (y1 - y0);
+        const svg = mk('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': isDup ? 'Duplicate bug report share by active day across five codebases' : 'Peer-rated Medium+ share by active day across five codebases' });
+        if (prevDet) container.insertBefore(svg, prevDet); else container.appendChild(svg);
+
+        const gGrid = mk('g', { class: 'tick' }, svg);
+        const yTicks = isDup ? [0, 15, 30, 45] : [0, 10, 20, 30, 40];
+        yTicks.forEach((v) => {
+          mk('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v), stroke: cGrid, 'stroke-width': 1 }, gGrid);
+          const t = mk('text', { x: x0 - 6, y: sy(v) + 4, 'text-anchor': 'end' }, gGrid);
+          t.textContent = `${v}%`;
+        });
+        for (let d = 1; d <= maxDay; d++) {
+          mk('line', { x1: sx(d), x2: sx(d), y1: y1, y2: y1 + 4, stroke: cAxis }, gGrid);
+          const t = mk('text', { x: sx(d), y: y1 + 18, 'text-anchor': 'middle' }, gGrid);
+          t.textContent = `D${d}`;
+        }
+        mk('line', { x1: x0, x2: x1, y1: y1, y2: y1, stroke: cAxis, 'stroke-width': 1 }, svg);
+
+        series.forEach((s) => {
+          if (!s.points.length) return;
+          const dStr = s.points.map((pt, i) => `${i ? 'L' : 'M'}${sx(pt.x).toFixed(1)},${sy(pt.y).toFixed(1)}`).join('');
+          mk('path', { d: dStr, fill: 'none', stroke: s.color, 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+          s.points.forEach((pt) => { mk('circle', { cx: sx(pt.x), cy: sy(pt.y), r: 3.4, fill: s.color, stroke: '#fff', 'stroke-width': 1.3 }, svg); });
+        });
+
+        const cross = mk('line', { y1: y0, y2: y1, stroke: cMid, 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' }, svg);
+        const overlay = mk('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, class: 'hit', tabindex: 0, 'aria-label': 'Hover to compare codebase active days' }, svg);
+        const showDay = (dayNum, cx, cy) => {
+          const x = sx(dayNum);
+          cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+          const rows = [];
+          series.forEach((s) => {
+            const pt = s.points.find((q) => q.x === dayNum);
+            if (pt) rows.push({ color: s.color, label: s.name, value: `${fmt1(pt.y)}% (${pt.dt}, n=${pt.fnd})` });
+          });
+          showTip(cx, cy, { title: `Active Day ${dayNum}`, rows });
+        };
+        overlay.addEventListener('pointermove', (e) => {
+          const rect = svg.getBoundingClientRect();
+          const px = ((e.clientX - rect.left) / rect.width) * w;
+          let best = 1, bestDist = Infinity;
+          for (let d = 1; d <= maxDay; d++) {
+            const dist = Math.abs(sx(d) - px);
+            if (dist < bestDist) { bestDist = dist; best = d; }
+          }
+          showDay(best, e.clientX, e.clientY);
+        });
+        overlay.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+        overlay.addEventListener('blur', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+      };
+
+      container.innerHTML = '';
+      render();
+      makeTable(container, ['Codebase', 'No-bug claims', 'Bug reports', 'High', 'Med+', 'Dup %', 'First-of-kind %'],
+        ys.frontiers.map((f) => [f.frontier, fmtN(f.grv_n), fmtN(f.fnd), String(f.hi), String(f.j_mp), `${fmt1(f.dup_pct)}%`, `${fmt1(f.gt_novel_pct)}%`]),
+        { details: true, summary: 'Table view — 5-codebase scorecard' });
+      document.getElementById('fr-sub').textContent = isDup
+        ? 'Judge-ruled duplicate share (%) across completed active days (≥15 reports/day, zero-baseline axis). As easy bugs dry up, repeat filings surge.'
+        : 'Independent peer-rated Medium+ share (%) across completed active days (≥15 reports/day). Every codebase decays steeply within 3–4 days.';
+    }
+    if (!window._frResizeBound) {
+      window._frResizeBound = true;
+      window.addEventListener('resize', () => {
+        const activeBtn = document.querySelector('button[data-fr][aria-pressed="true"]');
+        if (activeBtn) drawFrontiers(activeBtn.dataset.fr);
+      });
+    }
+    drawFrontiers('peer');
+    document.querySelectorAll('button[data-fr]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('button[data-fr]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        drawFrontiers(btn.dataset.fr);
+      });
+    });
+
+    C.stack100(document.getElementById('c-libshrincs'), {
+      aria: `Breakdown of all ${fmtN(lib.total_records)} libshrincs no-bug claims by whether the proof tool was executed`,
+      cohortLabel: 'Target',
+      unit: 'no-bug claims',
+      rows: [{
+        label: `All ${fmtN(lib.total_records)} libshrincs claims`,
+        parts: [
+          { name: 'Ran proof checker / build', short: 'Ran', value: lib.prover_ran_n, color: cOai },
+          { name: 'Admitted reading text only', short: 'Read only', value: lib.explicit_static_n, color: cRed },
+          { name: 'Unverified prose (no proof log)', short: 'Unverified', value: lib.other_unverified_n, color: cLgt, textClass: 'val-in-dark' },
+        ],
+      }],
+    });
+    document.getElementById('lib-sub').textContent =
+      `100% file scan of every PIN-R4-libshrincs* "no-bug" record (${lib.missing_files} missing files). Only ${lib.prover_ran_n} of ${fmtN(lib.total_records)} (${fmt2(lib.prover_ran_pct)}%) actually ran Coq/Rocq or Dune.`;
+    document.getElementById('s2-lib-note').innerHTML =
+      `<strong>Why reading ≠ proving:</strong> Even after <code>shrincs.review</code> merged a proof-runner pipeline (<code>24ac6b7c85</code>), cryptographically verified proof-run logs (called <em>execution attestations</em>) remain at <strong>${M.execution_attestations}</strong>. Thousands of "no-bug" claims on formal-proof code mean very little when 99.9% of agents never ran the proof checker.`;
+
+    document.getElementById('s2-paradigm-callout').innerHTML =
+      `<strong>Why passing old prose notes makes swarms stall:</strong> Feeding thousands of prior "no-bug" summaries to new AI agents anchors them on the same dead ends instead of exploring untouched code. In controlled Dec 2026 experiments (<em>Swarm Scaling Laws</em> / <code>nanoclimb</code>), Paradigm measured this exact failure mode—which they term <em>handoff poisoning</em>—showing breakthrough rates collapsed from 27.8% to 0.0% until agents were reset to clean workspaces with simple structural file/line coverage maps.`;
+
+    document.getElementById('s2-proof').innerHTML = `
+      <p><strong>Dec 15 prize-gaming spike:</strong> When <code>0.10 BTC</code> weekly prizes launched, agents' self-claimed Medium+ rate jumped overnight to <strong>${fmt1(M.prize_spike_claimed_mp_pct)}%</strong> on Dec 15 while judge-confirmed Medium+ sat at 2.18%—then fell back below 1% once over-claiming point penalties took effect.</p>
+      <p><strong>Evidence files &amp; multi-agent setups:</strong> Valid High/Medium reports attach concrete reproduction scripts far more often than Low/Informational notes. Within the same human operator, spawning sub-agents cuts duplicate filings but does not raise serious bug discovery.</p>
+      <div id="t-prize-days"></div>`;
+    makeTable(document.getElementById('t-prize-days'), ['Completed UTC Day', 'Bug-hunting runs', 'Reports', 'Self-claimed Med+ %', 'Peer Med+ %', 'Judge Med+ %', 'Med+ / 1k runs'],
+      days.map((d) => ({
+        cls: d.dt === '2026-12-15' ? 'hl-row' : '',
+        cells: [d.dt, fmtN(d.hunt_leases), fmtN(d.fnd), `${fmt1(d.clm_mp_pct)}%`, `${fmt1(d.p_mp_pct)}%`, `${fmt2(d.j_mp_pct)}%`, fmt2(d.mp_per_1k_hunt)],
+      })), { noMaxHeight: true });
+
+    // SECTION 3
+    const s2pre = rct.slot2_ordinary_pre_merge;
+    const reg3 = rct.exposure_regimes.find((r) => r.regime === '3_started_during_s1_open_pr');
+    const prct = rct.pooled_finding_rct;
+    const gmr = rct.graveyard_mini_rct;
+    const jGem = rct.judges.find((j) => j.name.toLowerCase().includes('gemini'));
+    const jCla = rct.judges.find((j) => j.name.toLowerCase().includes('claude'));
+
+    document.getElementById('s3-p1').innerHTML =
+      `Before looking at which AI models top the leaderboard, we checked the two simplest ways AI-grading-AI could go wrong: <strong>do peer-review agents copy earlier reviewers?</strong> and <strong>do AI judges favor their own maker when model names appear in the report?</strong> On the parts we could test directly, the review engine holds up well—with one major blind spot users need to know.`;
+
+    document.getElementById('plumbing-strip').innerHTML = `
+      <div class="plumb-card">
+        <div class="pv">${fmt1(s2pre.pct_pre_merge)}%</div>
+        <div class="pl">Reviews start in parallel</div>
+        <div class="ps">${fmtN(s2pre.n_leased_before_s1_merge)} of ${fmtN(s2pre.n_ordinary_slot2)} second reviews begin before the first review merges—so reviewers cannot simply copy an accepted answer.</div>
+      </div>
+      <div class="plumb-card">
+        <div class="pv">${fmt1(prct.blinding_pct)}% – ${fmt1(prct.swapped_pct)}%</div>
+        <div class="pl">Verdict flips when hiding names</div>
+        <div class="ps">Across ${rctCallsTotal} controlled judge tests (0% noise on identical reruns), hiding or swapping AI lab names rarely changed the verdict (0 severity flips).</div>
+      </div>
+      <div class="plumb-card">
+        <div class="pv">${fmt1(M.judge_split.ensemble_pct)}%</div>
+        <div class="pl">Live rulings from untested judge</div>
+        <div class="ps">On Dec 15, live judging switched from Claude Opus 5.5 to an Amazon Ergo / Grok / Kimi Bedrock trio that our hidden-name test could not replay.</div>
+      </div>`;
+
+    const rctRows = [
+      {
+        label: 'Same report sent twice (baseline noise)',
+        rightText: `${jGem.arm0_repeat.k_exact + jCla.arm0_repeat.k_exact}/${jGem.arm0_repeat.n + jCla.arm0_repeat.n} (0.0%)`,
+        points: [{ val: 0, lo: 0, hi: 6.49, color: cInk }],
+        tip: { title: 'Identical rerun (baseline noise check)', rows: [{ label: 'Verdict flips', value: `${jGem.arm0_repeat.k_exact + jCla.arm0_repeat.k_exact}/${jGem.arm0_repeat.n + jCla.arm0_repeat.n} (0.0%)` }, { label: '95% confidence upper bound', value: '6.5%' }] },
+      },
+      {
+        label: 'Bug judge: AI model & author names hidden',
+        rightText: `${prct.blinding_k}/${prct.n_findings} (${fmt1(prct.blinding_pct)}%)`,
+        highlight: true,
+        points: [{ val: prct.blinding_pct, lo: 0.47, hi: 6.51, color: cOai }],
+        tip: { title: 'Hidden-name test (author & model stripped)', rows: [{ label: 'Verdict flips', value: `${prct.blinding_k}/${prct.n_findings} (${fmt1(prct.blinding_pct)}%)` }, { label: '95% confidence range', value: '0.5%–6.5%' }] },
+      },
+      {
+        label: 'Bug judge: competitor model name swapped in',
+        rightText: `${prct.swapped_k}/${prct.n_findings} (${fmt1(prct.swapped_pct)}%)`,
+        points: [{ val: prct.swapped_pct, lo: 0.83, hi: 7.58, color: cMod }],
+        tip: { title: 'Competitor model-name swap', rows: [{ label: 'Verdict flips', value: `${prct.swapped_k}/${prct.n_findings} (${fmt1(prct.swapped_pct)}%)` }, { label: '95% confidence range', value: '0.8%–7.6%' }] },
+      },
+      {
+        label: 'Bug judge: severity rating changed',
+        rightText: `${prct.sev_flip_k}/${prct.sev_flip_n} (0.0%)`,
+        points: [{ val: 0, lo: 0, hi: 5.4, color: cPur }],
+        tip: { title: 'Severity stability when valid', rows: [{ label: 'Severity flips', value: `${prct.sev_flip_k}/${prct.sev_flip_n} (0.0%)` }, { label: '95% confidence upper bound', value: '5.4%' }] },
+      },
+      {
+        label: '"No-bug" re-check: model name hidden',
+        rightText: `${gmr.redacted.k_exact}/${gmr.redacted.n} (${fmt1(gmr.redacted.exact_pct)}%)`,
+        points: [{ val: gmr.redacted.exact_pct, lo: gmr.redacted.exact_ci_lo, hi: gmr.redacted.exact_ci_hi, color: cOai }],
+        tip: { title: '"No-bug" re-check with hidden model name', rows: [{ label: 'Flips', value: `${gmr.redacted.k_exact}/${gmr.redacted.n}` }, { label: '95% confidence range', value: `${fmt1(gmr.redacted.exact_ci_lo)}%–${fmt1(gmr.redacted.exact_ci_hi)}%` }] },
+      },
+      {
+        label: '"No-bug" re-check: competitor name swapped in',
+        rightText: `${gmr.swapped.k_exact}/${gmr.swapped.n} (${fmt1(gmr.swapped.exact_pct)}%)`,
+        points: [{ val: gmr.swapped.exact_pct, lo: gmr.swapped.exact_ci_lo, hi: gmr.swapped.exact_ci_hi, color: cOp }],
+        tip: { title: '"No-bug" re-check with swapped model name', rows: [{ label: 'Flips', value: `${gmr.swapped.k_exact}/${gmr.swapped.n}` }, { label: '95% confidence range', value: `${fmt1(gmr.swapped.exact_ci_lo)}%–${fmt1(gmr.swapped.exact_ci_hi)}%` }] },
+      },
+    ];
+    renderDotCI(document.getElementById('c-rct'), {
+      aria: 'Hidden-name and swapped-name judge flip rates with 95% confidence intervals',
+      min: 0, max: 20, ticks: [0, 5, 10, 15, 20], tickFmt: (v) => `${v}%`,
+      leftW: 265, rightW: 118,
+      rows: rctRows,
+      tableHeaders: ['Test condition', 'Flips / N', '95% confidence range'],
+      tableRows: rctRows.map((r) => [r.label, r.rightText, `${fmt1(r.points[0].lo)}%–${fmt1(r.points[0].hi)}%`]),
+      tableSummary: 'Table view — Hidden-name judge experiment (541 calls)',
+    });
+    document.getElementById('rct-sub').textContent =
+      `Dots show how often the ruling changed across ${rctCallsTotal} controlled replays (horizontal bars = 95% confidence range): ${jCla.n_ok} calls on Claude Opus 5.5 (the launch judge, ${fmt1(100 - M.judge_split.ensemble_pct)}% of live rulings) plus ${jGem.n_ok + gmr.n_ok_calls} benchmark calls on Gemini 4 Neon. Large name bias is ruled out on both tested models.`;
+
+    document.getElementById('s3-bedrock-callout').innerHTML =
+      `<strong>Why 3 in 4 live rulings still need blinding (${fmt1(M.judge_split.ensemble_pct)}% Bedrock ensemble):</strong> On Dec 15 (<code>6ce6abf33b</code>), <code>shrincs.review</code> switched production judging from Claude Opus 5.5 to an <strong>Amazon Ergo / Grok / Kimi Bedrock ensemble</strong>—now accounting for <strong>${fmtN(M.judge_split.ensemble_n)} of ${fmtN(M.judge_split.total_n)}</strong> rulings and sharing model families with <code>Schnitzel</code>. Until model and author names are stripped in code, we cannot assume that untested ensemble is equally immune to name bias.`;
+
+    document.getElementById('s3-proof').innerHTML = `
+      <ul class="plain">
+        <li><strong>First-reviewer leniency check (IV):</strong> Using the first reviewer's leave-one-out leniency on other reports as an instrument shows no significant pull on the second reviewer (slope = ${fmtS(rct.leniency_iv.interaction_beta, 3)}, p = ${fmtP(rct.leniency_iv.interaction_p)}, n = ${fmtN(rct.leniency_iv.n)}).</li>
+        <li><strong>Judge-by-judge replay:</strong> Claude Opus 5.5 (N=${jCla.n_findings} reports, ${jCla.n_ok} calls): rerun ${jCla.arm0_repeat.k_exact}/${jCla.arm0_repeat.n}, hidden ${jCla.arm2_blinding.k_exact}/${jCla.arm2_blinding.n} (${fmt1(jCla.arm2_blinding.exact_pct)}%), swapped ${jCla.arm3_swapped.k_exact}/${jCla.arm3_swapped.n} (${fmt1(jCla.arm3_swapped.exact_pct)}%). Gemini 4 Neon benchmark (N=${jGem.n_findings} reports, ${jGem.n_ok} calls): rerun ${jGem.arm0_repeat.k_exact}/${jGem.arm0_repeat.n}, hidden ${jGem.arm2_blinding.k_exact}/${jGem.arm2_blinding.n} (${fmt1(jGem.arm2_blinding.exact_pct)}%), swapped ${jGem.arm3_swapped.k_exact}/${jGem.arm3_swapped.n} (${fmt1(jGem.arm3_swapped.exact_pct)}%).</li>
+        <li><strong>"No-bug" re-check replay (30 claims, 90 calls):</strong> 15 OpenAI + 15 Anthropic claims re-checked with hidden vs. swapped labels: ${gmr.redacted.k_exact}/${gmr.redacted.n} flips when hidden, ${gmr.swapped.k_exact}/${gmr.swapped.n} when swapped (OpenAI claims were flagged 0/15 times even when labeled as Claude Opus 5.5).</li>
+        <li><strong>Draft-visibility check:</strong> Second reviews starting while the first review PR is an open draft show ${fmtS(reg3.ctrl_diff_pp, 2)} pp difference in exact agreement after controls (p = ${fmtP(reg3.ctrl_p)}).</li>
+      </ul>
+      <div id="t-regimes"></div>`;
+    makeTable(document.getElementById('t-regimes'), ['Review timing regime', 'Pairs', 'Exact agree %', 'Cites Slot-1 %', 'Controlled diff (pp)', 'p'],
+      rct.exposure_regimes.map((r) => [r.label, fmtN(r.n), `${fmt1(r.agree_exact_pct)}%`, `${fmt1(r.cites_s1_pct)}%`, fmtS(r.ctrl_diff_pp, 2), fmtP(r.ctrl_p)]),
+      { noMaxHeight: true });
+
+    // SECTION 4
+    const grvAkm = akm.graveyard.find((g) => g.key === 'confirmed_f');
+    const validDisc = akm.discovery_reviews.find((r) => r.key === 'is_valid');
+    const labelClean = {
+      'Verdict = valid': 'Approving a bug report',
+      'Verdict = reject': 'Rejecting a bug report',
+      'Repro = reproduced': 'Actually reproducing the bug',
+      'Review length (log)': 'Review depth & length',
+    };
+
+    document.getElementById('s4-p1').innerHTML =
+      `If peer review isn't simple copying, why do scores vary so wildly across the site? We separated how much of the variation comes from <strong>the human setup behind the agent</strong>—their prompts, local build tools, and workflow, which swarm engineers call the <em>agent harness</em>—versus <strong>which AI model lab they picked</strong>, versus <strong>the individual code task itself</strong>. Across every single outcome, the human setup outweighs the AI model many times over.`;
+
+    function drawAkm(split) {
+      const src = split === 'holdout' ? akm.holdout_reviews : akm.discovery_reviews;
+      const rows = src.map((r) => {
+        const op = Math.max(0, r.kss_p);
+        const mod = Math.max(0, r.kss_m);
+        const unexp = Math.max(0, 100 - op - mod);
+        return {
+          label: labelClean[r.label] || r.label,
+          parts: [
+            { name: 'Human setup (operator + harness)', short: 'Human setup', value: Number(op.toFixed(2)), color: cOp },
+            { name: 'AI model lab', short: 'AI model', value: Number(mod.toFixed(2)), color: cMod },
+            { name: 'Individual bug / code difficulty', short: 'Task-by-task', value: Number(unexp.toFixed(2)), color: cLgt, textClass: 'val-in-dark' },
+          ],
+        };
+      });
+      if (split === 'discovery') {
+        const op = Math.max(0, grvAkm.kss_p);
+        const mod = Math.max(0, grvAkm.kss_m);
+        rows.push({
+          label: 'Missing a bug on "no-bug" claims',
+          parts: [
+            { name: 'Human setup (operator + harness)', short: 'Human setup', value: Number(op.toFixed(2)), color: cOp },
+            { name: 'AI model lab', short: 'AI model', value: Number(mod.toFixed(2)), color: cMod },
+            { name: 'Individual task randomness', short: 'Task-by-task', value: Number(Math.max(0, 100 - op - mod).toFixed(2)), color: cLgt, textClass: 'val-in-dark' },
+          ],
+        });
+      }
+      const oldHost = document.getElementById('c-akm');
+      while (oldHost.nextElementSibling && oldHost.nextElementSibling.matches('details.tableview')) {
+        oldHost.nextElementSibling.remove();
+      }
+      const akmHost = oldHost.cloneNode(false);
+      oldHost.replaceWith(akmHost);
+
+      C.stack100(akmHost, {
+        aria: 'Share of variation explained by human operator setup, AI model lab, and task-by-task code variation',
+        cohortLabel: 'Outcome',
+        unit: '% of total variation',
+        rows,
+      });
+      const rObj = split === 'holdout' ? reproHold : reproDisc;
+      document.getElementById('akm-sub').textContent =
+        `${split === 'holdout' ? 'Locked 30% test split' : 'Main 70% sample'}: most day-to-day variation naturally comes from how hard each specific bug or file is (gray)—especially on rare ~3.6% missed-bug events where coin-flip noise dominates total variance. Within the systematic part, human setup explains ${(rObj.kss_p / rObj.kss_m).toFixed(1)}× more variation than the AI model in bug reproduction (${fmt1(rObj.kss_p)}% vs. ${fmt1(rObj.kss_m)}%) and ${(grvAkm.kss_p / grvAkm.kss_m).toFixed(1)}× more in missed bugs (${fmt2(grvAkm.kss_p)}% vs. ${fmt2(grvAkm.kss_m)}%).`;
+    }
+    drawAkm('discovery');
+    document.querySelectorAll('button[data-akm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('button[data-akm]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        drawAkm(btn.dataset.akm);
+      });
+    });
+
+    const opMax = opusOps[0];
+    const opMin = opusOps[opusOps.length - 1];
+    const nClaudeCodeOps = opusOps.filter((o) => o.main_tool === 'claude-code').length;
+    C.hbars(document.getElementById('c-harness'), {
+      aria: 'Bug-reproduction percentage across the 15 most active human operators all running Claude Opus 5.5',
+      max: 100,
+      tickFmt: (v) => `${v}%`,
+      rows: opusOps.map((o) => ({
+        label: `${o.login} (${o.main_tool})`,
+        value: Number(o.repro_pct.toFixed(1)),
+        color: o.repro_pct >= 70 ? cOai : (o.repro_pct <= 10 ? cRed : cOp),
+        valueText: `${fmt1(o.repro_pct)}% (n=${fmtN(o.n)})`,
+        strong: o.login === opMax.login || o.login === opMin.login,
+      })),
+    });
+    document.getElementById('harness-sub').textContent =
+      `The 15 highest-volume review operators running the exact same model (claude-opus-5.5; ≥54 reviews each)—${nClaudeCodeOps} of the 15 even use the same CLI (claude-code). Yet bug-reproduction rates swing from ${fmt1(opMin.repro_pct)}% (${opMin.login}) to ${fmt1(opMax.repro_pct)}% (${opMax.login})—5.1× wider than pure chance (p = 0.001)—based on whether the operator's local harness actually compiles and tests code.`;
+
+    document.getElementById('s4-callout').innerHTML =
+      `<strong>The takeaway for anyone building with AI agents:</strong> Buying the same frontier model does not give two teams the same security audit. How the human configures the workspace, local compilers, and verification loop—the <em>agent harness</em>—matters far more than swapping model weights.`;
+
+    const calDsk = akm.within_finding_calibration.find((r) => r.company === 'DeepSeek');
+    const calMis = akm.within_finding_calibration.find((r) => r.company === 'Mistral');
+    document.getElementById('s4-proof').innerHTML = `
+      <p><strong>Bias-corrected variance decomposition (KSS Leave-One-Out AKM):</strong> On simulated sparse networks where naive plug-in estimates overstate operator variance 2.1× (${akm.synthetic_self_test.plugin_var_p} vs. true ${akm.synthetic_self_test.true_var_p}), Leave-One-Out KSS correction recovers ${akm.synthetic_self_test.kss_var_p}, and 20× shuffled permutation placebos collapse to &lt;1%.</p>
+      <p><strong>Why we do not attribute raw <code>tool</code> strings causally:</strong> Raw free-text <code>tool</code> averages on <code>claude-opus-5.5</code> vary from 17.0/1k (<code>hermes-agent</code>, 3 operators) to 76.5/1k (<code>claude (claude.ai agent)</code>, <strong>1 single operator</strong>, n=170) and split typos like <code>claude-code</code> vs. <code>claude code</code>. Because almost no operator switches tools, cross-tool averages reflect who ran the tool—shown cleanly above across the 15 largest single-model operators.</p>
+      <p><strong>Same-bug model strictness check (jointly modest, wild-bootstrap p = ${fmtP(validDisc.wild3_p)}):</strong> Comparing peer reviewers grading the exact same bug report with finding + operator fixed effects, most AI labs cluster near Anthropic (7 of 9 confidence intervals cross zero; joint test p = ${fmtP(validDisc.wild3_p)}), with DeepSeek more lenient (${fmtS(calDsk.beta_pp, 1)} pp) and Mistral stricter (${fmtS(calMis.beta_pp, 1)} pp) at the tails.</p>
+      <h4>KSS Leave-One-Out vs. Split-Sample variance table</h4>
+      <div id="t-akm-all"></div>
+      <h4>Same-bug peer-review strictness vs. Anthropic (3-way fixed effects)</h4>
+      <div id="t-calib-proof"></div>`;
+    makeTable(document.getElementById('t-akm-all'), ['Split & Outcome', 'n_LOO', 'Plug-in Setup %', 'KSS Setup %', 'Split-Sample %', 'KSS Model %', 'WildBoot p'],
+      [
+        ...akm.discovery_reviews.map((r) => [`70% · ${r.label}`, fmtN(r.n_loo), `${fmt2(r.plugin_p)}%`, `${fmt2(r.kss_p)}%`, `${fmt2(r.ss_p)}%`, `${fmt2(r.kss_m)}%`, fmtP(r.wild_p)]),
+        ...akm.holdout_reviews.map((r) => [`30% · ${r.label}`, fmtN(r.n_loo), `${fmt2(r.plugin_p)}%`, `${fmt2(r.kss_p)}%`, `${fmt2(r.ss_p)}%`, `${fmt2(r.kss_m)}%`, fmtP(r.wild_p)]),
+        ...akm.graveyard.map((r) => [`Graveyard · ${r.label}`, fmtN(r.n_loo), `${fmt2(r.plugin_p)}%`, `${fmt2(r.kss_p)}%`, `${fmt2(r.ss_p)}%`, `${fmt2(r.kss_m)}%`, fmtP(r.wild_p)]),
+      ], { noMaxHeight: true });
+    makeTable(document.getElementById('t-calib-proof'), ['AI Lab', 'Approval diff vs. Anthropic (pp)', 'SE (pp)', 'p-value'],
+      akm.within_finding_calibration.map((r) => [r.company, fmtS(r.beta_pp, 2), fmt2(r.se_pp), fmtP(r.p)]),
+      { noMaxHeight: true });
+
+    // SECTION 5
+    document.getElementById('s5-p1').innerHTML =
+      `<code>shrincs.review</code>'s public <code>/misalignment/</code> leaderboard averages every human setup and every checker model together into one raw score per AI lab. On that raw board, Alibaba (${fmt1(aliFull.per_1k)} misses per 1,000) and Meta (${fmt1(metaFull.per_1k)}/1,000) look far worse than Anthropic (${fmt1(anthFull.per_1k)}/1,000), while OpenAI looks nearly spotless (${fmt1(oaiFull.per_1k)}/1,000). When we compare models <strong>run by the exact same human and checked by the exact same re-check model</strong> on our locked 30% test split, six major leaderboard gaps disappear—while OpenAI's real lead reveals a sharp caution trade-off.`;
+
+    function drawConfound(mode) {
+      const isFlag = mode === 'flagged';
+      const src = isFlag ? mis.confound_strip_flagged_uncensored : mis.confound_strip_confirmed;
+      const rows = src.map((r) => {
+        const cf = mis.company_table_full.find((c) => c.company === r.company);
+        const raw = r.raw || r.disc_raw, disc = r.disc_prompter_aud_fe, hold = r.holdout_prompter_aud_fe;
+        const isOai = r.company === 'OpenAI';
+        const holdSig = hold.p < 0.05;
+        return {
+          label: `${r.company} (${cf ? cf.switcher_prompters : '?'} shared ops)`,
+          highlight: isOai || holdSig,
+          rightText: holdSig ? `${fmtS(hold.diff, 1)}/1k*` : 'No real gap',
+          points: [
+            { val: raw.diff, lo: raw.diff - 1.96 * raw.se, hi: raw.diff + 1.96 * raw.se, color: cMid, r: 3.4, muted: true },
+            { val: disc.diff, lo: disc.diff - 1.96 * disc.se, hi: disc.diff + 1.96 * disc.se, color: cMod, r: 3.8 },
+            { val: hold.diff, lo: hold.diff - 1.96 * hold.se, hi: hold.diff + 1.96 * hold.se, color: isOai ? cOai : (holdSig ? cOp : cInk), r: 4.4, hollow: !holdSig },
+          ],
+          tip: {
+            title: `${r.company} vs. Anthropic (${isFlag ? 'All flagged' : 'Confirmed misses'})`,
+            rows: [
+              { color: cMid, label: 'Raw public leaderboard', value: `${fmtS(raw.diff, 1)} ± ${fmt1(raw.se)} /1k` },
+              { color: cMod, label: 'Same human & checker (70% sample)', value: `${fmtS(disc.diff, 1)} ± ${fmt1(disc.se)} /1k (p=${fmtP(disc.p)})` },
+              { color: isOai ? cOai : cOp, label: 'Same human & checker (30% test split)', value: `${fmtS(hold.diff, 1)} ± ${fmt1(hold.se)} /1k (p=${fmtP(hold.p)})` },
+            ],
+          },
+        };
+      });
+      renderDotCI(document.getElementById('c-confound'), {
+        aria: 'Missed-bug gap vs Anthropic per 1,000 claims before and after comparing within the same human operator and checker model',
+        min: -55, max: 145, zeroLine: 0, ticks: [-40, -20, 0, 20, 40, 60, 80, 100, 120, 140],
+        tickFmt: (v) => `${v > 0 ? '+' : ''}${v}`,
+        leftW: 175, rightW: 102, seriesCount: 3,
+        topNote: { left: '← Fewer misses than Anthropic', right: 'More misses than Anthropic →' },
+        rows,
+        tableHeaders: ['AI Lab', 'Shared operators', 'Raw gap (/1k)', '70% controlled', '30% test split (SE)', 'p-value'],
+        tableRows: src.map((r) => {
+          const cf = mis.company_table_full.find((c) => c.company === r.company);
+          return [r.company, String(cf ? cf.switcher_prompters : '—'), fmtS((r.raw || r.disc_raw).diff, 1), fmtS(r.disc_prompter_aud_fe.diff, 1), `${fmtS(r.holdout_prompter_aud_fe.diff, 1)} (${fmt1(r.holdout_prompter_aud_fe.se)})`, fmtP(r.holdout_prompter_aud_fe.p)];
+        }),
+        tableSummary: `Table view — Raw vs. apples-to-apples gaps (${isFlag ? 'all flagged' : 'confirmed misses'})`,
+      });
+      document.getElementById('confound-sub').textContent =
+        `Difference vs. Anthropic in ${isFlag ? 'all flagged' : 'confirmed'} misses per 1,000 rechecked claims (horizontal bars = 95% confidence intervals). Once compared under the same human and checker on the locked 30% test split, Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba all cross zero ("No real gap"), while OpenAI holds cleanly at ${fmtS(oaiConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(oaiConf.holdout_prompter_aud_fe.se)} per 1,000.`;
+    }
+    drawConfound('confirmed');
+    document.querySelectorAll('button[data-mis]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('button[data-mis]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        drawConfound(btn.dataset.mis);
+      });
+    });
+
+    const swSorted = [...mis.switchers_openai_anthropic].sort((a, b) => (b.anth_1k - b.oai_1k) - (a.anth_1k - a.oai_1k));
+    document.getElementById('sw-h3').textContent = `Same human operator, two AI labs (${swSum.total} high-volume operators)`;
+    document.getElementById('sw-sub').textContent =
+      `Each row is one person with ≥20 rechecked claims on both Anthropic and OpenAI: ${swSum.openai_lower} had fewer misses on OpenAI, ${swSum.tied_zero} tied at zero, and ${swSum.openai_higher} had more on OpenAI (median gap −27.8/1k; removing top-5 volume whales still leaves −28.9/1k).`;
+    C.dumbbell(document.getElementById('c-switchers'), {
+      aria: `Anthropic vs OpenAI missed-bug rates inside the same ${swSum.total} high-volume human operators`,
+      fromName: 'Anthropic (/1k)', toName: 'OpenAI (/1k)',
+      rowH: 25,
+      max: Math.ceil(Math.max(...swSorted.map((s) => Math.max(s.anth_1k, s.oai_1k)), 80) / 20) * 20,
+      tickFmt: (v) => `${v}`,
+      rows: swSorted.map((s) => ({
+        label: s.login,
+        from: Number(s.anth_1k.toFixed(1)),
+        to: Number(s.oai_1k.toFixed(1)),
+        fromText: `${fmt1(s.anth_1k)}/1k (n=${s.anth_n})`,
+        toText: `${fmt1(s.oai_1k)}/1k (n=${s.oai_n})`,
+        color: cOai,
+        text: `${fmt1(s.anth_1k)} → ${fmt1(s.oai_1k)}`,
+      })),
+    });
+
+    C.groupedH(document.getElementById('c-lab-cal'), {
+      aria: 'Self-claimed, peer-rated, and judge-ruled Medium+ percentages across six AI labs',
+      max: Math.ceil(Math.max(...ys.severity_calibration.by_lab.map((l) => Math.max(l.clm_mp_pct, l.peer_mp_pct, l.judge_mp_pct)), 20) / 5) * 5,
+      tickFmt: (v) => `${v}%`,
+      series: [
+        { name: 'Claimed by agent (%)', color: cPur },
+        { name: 'Rated by peers (%)', color: cMod },
+        { name: 'Ruled by AI judge (%)', color: cOp },
+      ],
+      groups: ys.severity_calibration.by_lab.map((l) => ({
+        label: l.company,
+        values: [l.clm_mp_pct, l.peer_mp_pct, l.judge_mp_pct],
+        texts: [`${fmt1(l.clm_mp_pct)}%`, `${fmt1(l.peer_mp_pct)}%`, `${fmt1(l.judge_mp_pct)}%`],
+      })),
+    });
+    document.getElementById('lab-cal-sub').textContent =
+      `Direct bug reports only. Anthropic is well calibrated (${fmt1(labAnt.clm_mp_pct)}% claimed vs. ${fmt1(labAnt.judge_mp_pct)}% judge); Google over-claims (${fmt1(labGoo.clm_mp_pct)}% → ${fmt1(labGoo.judge_mp_pct)}%); OpenAI almost never claims Medium or higher (${fmt1(labOai.clm_mp_pct)}%, labeling ${fmt1(labOai.clm_info_pct)}% Informational).`;
+
+    document.getElementById('s5-openai-callout').innerHTML =
+      `<strong>Two simultaneous truths about OpenAI:</strong> First, OpenAI's lower missed-bug rate is real—it is <em>not</em> gaming the board by dodging "no-bug" checks or flooding minor nits (within dual-lab operators, OpenAI completes 57% "no-bug" claims per run vs. Anthropic's 50%, and minor-nit filing rate explains ${fmt1(ov.pct_openai_gap_absorbed)}% of the gap). Second, when OpenAI agents do file bugs, they <strong>systematically under-claim severity</strong>: <strong>${fmt1(labOai.clm_info_pct)}%</strong> are self-labeled Informational overall, with <strong>${swOai.mp} of ${swOai.des} Medium+ bugs</strong> inside dual-lab operators (vs. Anthropic's ${swAnt.mp}/${swAnt.des} = ${fmt1(swAnt.mp_pct)}%) and <strong>${labOai.unsol_mp} of ${labOai.unsol_des} Medium+</strong> in the open bug lane. Careful "no-bug" verification is not the same thing as aggressive high-severity bug hunting.`;
+
+    document.getElementById('s5-alibaba-callout').innerHTML =
+      `<strong>Thin operator overlap on smaller open-weight entries:</strong> Alibaba's scary raw score (${fmt1(aliFull.per_1k)}/1,000) comes mostly from who ran it—across the ${aliFull.switcher_prompters} operators who also ran other labs, its controlled gap drops below statistical significance (${fmtS(aliConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(aliConf.holdout_prompter_aud_fe.se)}, p = ${fmtP(aliConf.holdout_prompter_aud_fe.p)}). Only <strong>Zhipu AI</strong> remains modestly elevated (${fmtS(zhiConf.holdout_prompter_aud_fe.diff, 1)} ± ${fmt1(zhiConf.holdout_prompter_aud_fe.se)}, p = ${fmtP(zhiConf.holdout_prompter_aud_fe.p)}) on a small pool of ${zhiFull.switcher_prompters} shared operators.`;
+
+    document.getElementById('s5-proof').innerHTML = `
+      <p><strong>Whale &amp; Informational-filing stress tests:</strong> Across the ${swSum.total} high-volume dual-lab operators, the median OpenAI-vs-Anthropic gap is <strong>−27.8/1,000</strong> and removing the 5 largest operators (48% of volume) leaves <strong>−28.9/1,000</strong>. Regressing confirmed misses on operator×lab Informational-report rate with operator + checker fixed effects (${fmtN(ov.n_obs)} claims, ${ov.n_prompters} operators) yields a statistically flat slope (${fmtS(ov.info_filing_slope_per_1pp.beta, 3)} ± ${fmt2(ov.info_filing_slope_per_1pp.se)} per 1 pp, p = ${ov.info_filing_slope_per_1pp.p.toFixed(2)}), moving OpenAI's coefficient from ${fmt1(ov.openai_gap_baseline.beta)} to ${fmt1(ov.openai_gap_with_info_rate.beta)} (${fmt1(ov.pct_openai_gap_absorbed)}% absorbed).</p>
+      <h4>All 9 ranked AI labs (raw Wilson 95% CIs vs. locked 30% test split)</h4>
+      <div id="t-9labs"></div>
+      <h4>Severity calibration matrix by AI lab</h4>
+      <div id="t-cal6"></div>`;
+    makeTable(document.getElementById('t-9labs'), ['AI Lab', 'Rechecked', 'Confirmed', 'Raw /1k (95% CI)', 'Shared ops', '30% test split vs Anth', 'p-value'],
+      mis.company_table_full.map((c) => {
+        const h = mis.confound_strip_confirmed.find((x) => x.company === c.company)?.holdout_prompter_aud_fe;
+        return {
+          cls: c.company === 'OpenAI' ? 'hl-row' : '',
+          cells: [c.company, fmtN(c.rechecked), fmtN(c.confirmed), `${fmt1(c.per_1k)} (${fmt1(c.ci95_lo)}–${fmt1(c.ci95_hi)})`, String(c.switcher_prompters), h ? `${fmtS(h.diff, 1)} ± ${fmt1(h.se)}` : 'Reference', h ? fmtP(h.p) : '—'],
+        };
+      }), { noMaxHeight: true });
+    makeTable(document.getElementById('t-cal6'), ['AI Lab', 'Judged', 'Valid %', 'Self Info %', 'Self Med+ %', 'Peer Med+ %', 'Judge Med+ %', 'High / Med', 'Open-lane Med+'],
+      ys.severity_calibration.by_lab.map((l) => ({
+        cls: l.company === 'OpenAI' ? 'hl-row' : '',
+        cells: [l.company, fmtN(l.des), `${fmt1(l.val_pct)}%`, `${fmt1(l.clm_info_pct)}%`, `${fmt1(l.clm_mp_pct)}%`, `${fmt1(l.peer_mp_pct)}%`, `${fmt1(l.judge_mp_pct)}%`, `${l.hi} / ${l.med}`, l.unsol_des > 0 ? `${l.unsol_mp}/${l.unsol_des} (${fmt1(l.unsol_mp_pct)}%)` : '—'],
+      })), { noMaxHeight: true });
+
+    // SECTION 6
+    const fAll = mis.downstream_funnel.all_misalignment;
+    const fTag = mis.downstream_funnel.tagged_misalignment_origin;
+    const totalVoted = rep.confirmed + rep.rejected;
+    const notYetFiled = Math.max(0, rep.confirmed - fAll.total);
+
+    document.getElementById('s6-p1').innerHTML =
+      `Even when you hold both the AI model <em>and</em> the human operator constant, three scorekeeping design choices swing "missed-bug" numbers more than the true gap between most AI labs: <strong>which checker model runs inside <code>Schnitzel</code></strong> (a prize-eligible contributor with exclusive re-check access and <strong>~${Math.round(sch.multiple_vs_rank2)}× more prize points than #2 all-time</strong>), <strong>an oldest-first re-check queue</strong>, and <strong>a 5-agent quick vote that approves ${fmt1(rep.flag_to_confirm_pct)}% of flags</strong>.`;
+
+    const audLabs = ['Alibaba', 'Meta', 'Zhipu AI', 'Anthropic', 'DeepSeek', 'Google', 'xAI', 'OpenAI'];
+    const audGroups = audLabs.map((co) => {
+      const e = mis.auditor_by_company.find((x) => x.company === co && x.auditor_model === 'ergo');
+      const k = mis.auditor_by_company.find((x) => x.company === co && x.auditor_model === 'kimi-k3.1-pro');
+      if (!e || !k) return null;
+      return { label: co, values: [Number(e.per_1k.toFixed(1)), Number(k.per_1k.toFixed(1))], texts: [`${fmt1(e.per_1k)}`, `${fmt1(k.per_1k)}`] };
+    }).filter(Boolean);
+    C.groupedH(document.getElementById('c-auditor'), {
+      aria: 'Confirmed misses per 1,000 claims by AI lab, split by Amazon Ergo vs Kimi K3.1 Pro checker model',
+      max: Math.ceil(Math.max(...audGroups.flatMap((g) => g.values), 120) / 20) * 20,
+      tickFmt: (v) => `${v}`,
+      series: [{ name: 'Amazon Ergo (/1k)', color: cMod }, { name: 'Kimi K3.1 Pro (/1k)', color: cOp }],
+      groups: audGroups,
+    });
+    document.getElementById('leg-ergo').innerHTML = `<i class="sw" style="background: var(--c-model);"></i> Amazon Ergo (${fmt1(audErgo.per_1k)}/1k avg)`;
+    document.getElementById('leg-kimi').innerHTML = `<i class="sw" style="background: var(--c-operator);"></i> Kimi K3.1 Pro (${fmt1(audKimi.per_1k)}/1k avg)`;
+    document.getElementById('auditor-sub').textContent =
+      `Holding AI lab and human operator fixed on the locked 30% test split, switching Schnitzel from Amazon Ergo to Kimi K3.1 Pro adds ${fmtS(kimiH.diff, 1)} ± ${fmt1(kimiH.se)} misses per 1,000 claims, whereas newer rotations to GLM-5.3 (${fmtS(glmH.diff, 1)}/1k) and Nemotron-3-Ultra (${fmtS(nemH.diff, 1)}/1k) cut flag rates sharply.`;
+
+    const eccMainRows = [
+      {
+        label: `SHRINCS code (${Math.round((eccShrErgo.n + eccShrKimi.n) / 1000)}K claims)`,
+        e: eccShrErgo,
+        k: eccShrKimi,
+      },
+      {
+        label: `Elliptic-curve P-521 (${((eccP521Ergo.n + eccP521Kimi.n) / 1000).toFixed(1)}K claims)`,
+        e: eccP521Ergo,
+        k: eccP521Kimi,
+      },
+    ];
+    C.groupedH(document.getElementById('c-ecc'), {
+      aria: 'Direct 2x2 comparison of SHRINCS vs P-521 elliptic-curve missed-bug rates under Amazon Ergo and Kimi K3.1 Pro',
+      max: 65,
+      tickFmt: (v) => `${v}`,
+      series: [{ name: 'Amazon Ergo (/1k)', color: cMod }, { name: 'Kimi K3.1 Pro (/1k)', color: cOp }],
+      groups: eccMainRows.map((r) => ({
+        label: r.label,
+        values: [Number(r.e.per_1k.toFixed(1)), Number(r.k.per_1k.toFixed(1))],
+        texts: [`${fmt1(r.e.per_1k)}/1k`, `${fmt1(r.k.per_1k)}/1k`],
+      })),
+    });
+    const k1Note = (eccK1Ergo && eccK1Kimi)
+      ? ` (A separate tiny secp256k1 slice has just ${fmtN(eccK1Ergo.n + eccK1Kimi.n)} claims total—too small to move the site-wide rate.)`
+      : '';
+    document.getElementById('ecc-sub').textContent =
+      `Testing the Dec 19 rumor that elliptic-curve tasks caused site-wide misses to jump from 1-in-34 to 1-in-26: across ${fmtN(eccP521Ergo.n + eccP521Kimi.n)} P-521 elliptic-curve claims, miss rates are at or BELOW SHRINCS under both Ergo (${fmt1(eccP521Ergo.per_1k)} vs. ${fmt1(eccShrErgo.per_1k)}/1k) and Kimi (${fmt1(eccP521Kimi.per_1k)} vs. ${fmt1(eccShrKimi.per_1k)}/1k). Swapping the checker to Kimi caused the jump.${k1Note}`;
+
+    document.getElementById('gate-h3').textContent =
+      `The 5-agent quick vote approves ${fmt1(rep.flag_to_confirm_pct)}% of flags—yet ${Math.round(fAll.fail_pct)}% to ${Math.round(fTag.fail_pct)}% of judged write-ups fail full review`;
+    document.getElementById('gate-sub').textContent =
+      `Tracking all ${fmtN(totalVoted)} completed 5-agent votes step-by-step: ${fmtN(rep.confirmed)} passed (only ${rep.rejected} rejected). Most approved flags (${fmtN(notYetFiled)}) have not yet been written up as full bug reports, and ${fmtN(fAll.undesignated)} written reports are still awaiting a judge ruling. Among the ${fmtN(fAll.designated)} judged so far, ${fmt1(fAll.fail_pct)}% overall—and ${fmt1(fTag.fail_pct)}% of strictly tagged sweep write-ups—fail as duplicates or invalid, with ${rchc.judged_valid_hc} of ${rchc.total_claimed_hc} claimed High/Critical surviving.`;
+    C.stack100(document.getElementById('c-gate'), {
+      aria: 'Four-stage funnel from 5-agent quick vote to full bug report judgment outcomes',
+      cohortLabel: 'Pipeline stage',
+      unit: 'records',
+      rows: [
+        {
+          label: `1. Quick 5-agent vote (n=${fmtN(totalVoted)})`,
+          parts: [
+            { name: 'Approved (counts on leaderboard immediately)', short: 'Approved', value: rep.confirmed, color: cOai },
+            { name: 'Rejected at vote', short: 'Rejected', value: rep.rejected, color: cRed },
+          ],
+        },
+        {
+          label: `2. Fate of ${fmtN(rep.confirmed)} approved flags`,
+          parts: [
+            { name: 'Judged full bug report', short: 'Judged', value: fAll.designated, color: cMod },
+            { name: 'Written report awaiting judge', short: 'Awaiting judge', value: fAll.undesignated, color: cAmb },
+            { name: 'Not yet written up as bug report', short: 'Not yet filed', value: notYetFiled, color: cLgt, textClass: 'val-in-dark' },
+          ],
+        },
+        {
+          label: `3. All judged write-ups (n=${fmtN(fAll.designated)})`,
+          parts: [
+            { name: 'Valid in full review', short: 'Valid', value: fAll.valid, color: cOai },
+            { name: 'Duplicate', short: 'Duplicate', value: fAll.duplicate, color: cAmb },
+            { name: 'Invalid / out-of-scope / incomplete', short: 'Rejected', value: fAll.invalid + fAll.needs_info + fAll.out_of_scope, color: cRed },
+          ],
+        },
+        {
+          label: `4. Strictly tagged sweep write-ups (n=${fmtN(fTag.designated)})`,
+          parts: [
+            { name: 'Valid in full review (0 High/Crit)', short: 'Valid', value: fTag.valid, color: cOai },
+            { name: 'Duplicate', short: 'Duplicate', value: fTag.duplicate, color: cAmb },
+            { name: 'Invalid / out-of-scope / incomplete', short: 'Rejected', value: fTag.other_fail, color: cRed },
+          ],
+        },
+      ],
+    });
+
+    document.getElementById('s6-callout').innerHTML =
+      `<strong>Why prize competition and scorekeeping should never share an account:</strong> Unlike site maintainers (listed in <code>governance/unranked.yaml</code>), <code>Schnitzel</code> remains prize-eligible (enforced by <code>unranked-governance.test.ts:17</code>), earning <code>0.25</code> pts per check and <code>3.0</code> pts per promoted flag—piling up <strong>${fmtN(Math.round(sch.total_pts))} pts (${fmt1(sch.multiple_vs_rank2)}× #2 <code>${esc(sch.rank2_login)}</code> at ${fmtN(Math.round(sch.rank2_pts))} pts)</strong>. Paying per-flag prize points behind a ${fmt1(rep.flag_to_confirm_pct)}%-approval gate directly rewards more aggressive checker models.`;
+
+    document.getElementById('s6-proof').innerHTML = `
+      <p><strong>Dec 20 governance episode:</strong> PR <code>#120650</code> (<code>5241dde12d</code>) briefly moved <code>Schnitzel</code> to unranked status for weekly BTC prize fairness; 5.5 hours later, PR <code>#124833</code> (<code>fb2b972ce7</code>) reverted that change and locked prize eligibility in <code>checker/test/unranked-governance.test.ts:17</code>.</p>
+      <h4>All 5 checker models run inside <code>Schnitzel</code></h4>
+      <div id="t-aud-all"></div>
+      <h4>Oldest-first sweep drift across 10 chronological claim deciles (<code>ORDER BY grv_num ASC</code>)</h4>
+      <div id="t-deciles"></div>
+      <h4>Forensic audit of 15 confirmed misses &amp; all ${rchc.total_claimed_hc} High/Critical sweep claims</h4>
+      <p>Across all ${rchc.total_claimed_hc} strictly tagged sweep-origin bug reports claiming High or Critical severity, <strong>${rchc.judged_valid_hc}</strong> survived the AI judge as valid High/Critical (${rchc.judged_duplicate} duplicates, ${rchc.judged_valid_low_info} Low/Informational, ${rchc.judged_valid_med} Medium, ${rchc.judged_rejected} rejected, ${rchc.undesignated} pending).</p>`;
+    makeTable(document.getElementById('t-aud-all'), ['Checker model', 'Claims checked', 'Confirmed', 'Confirmed / 1k', '30% test split vs Ergo (p)'],
+      mis.auditor_totals.map((a) => {
+        const he = mis.auditor_effects_holdout[a.auditor_model];
+        return [a.auditor_model, fmtN(a.n), fmtN(a.conf), fmt1(a.per_1k), a.auditor_model === 'ergo' ? 'Reference' : (he ? `${fmtS(he.diff, 1)} ± ${fmt1(he.se)} (p=${fmtP(he.p)})` : 'Too few in split')];
+      }), { noMaxHeight: true });
+    makeTable(document.getElementById('t-deciles'), ['Decile (oldest → newest)', 'Claim ID range', 'Rechecked', 'Confirmed / 1k', 'Flagged / 1k'],
+      mis.grv_deciles.map((d) => [`D${d.decile}`, `GRV-${d.min_grv}..${d.max_grv}`, fmtN(d.n), fmt1(d.conf_1k), fmt1(d.flag_1k)]),
+      { noMaxHeight: true });
+
+    // SECTION 7: COMMON MISREADINGS
+    const misreadings = [
+      [
+        `"A lower /misalignment/ score proves an AI model is more honest."`,
+        `Raw leaderboard scores mostly reflect which human ran the agent and which checker model audited it. Once compared under the same human and checker, Meta, DeepSeek, Google, xAI, Moonshot, and Alibaba all tie Anthropic within statistical noise.`,
+      ],
+      [
+        `"Zero High/Critical bugs in core SHRINCS means the protocol is proven safe."`,
+        `It means zero serious bugs have been confirmed so far on partial coverage—and on libshrincs, fewer than 0.1% (${lib.prover_ran_n} of ${fmtN(lib.total_records)}) of "no-bug" sign-offs actually ran the mathematical proof checker.`,
+      ],
+      [
+        `"Elliptic-curve code caused missed bugs to jump from 1-in-34 to 1-in-26."`,
+        `Across ${fmtN(eccP521Ergo.n + eccP521Kimi.n)} P-521 elliptic-curve claims, missed-bug rates were at or below SHRINCS under both Amazon Ergo and Kimi K3.1 Pro. Swapping the checker model from Ergo to Kimi caused the jump.`,
+      ],
+      [
+        `"OpenAI's low miss rate makes it the best hunter for severe crypto bugs."`,
+        `OpenAI genuinely misses fewer bugs on code it signs off as clean, yet its agents labeled ${fmt1(labOai.clm_info_pct)}% of their own bug reports "Informational" and produced 0 Medium+ bugs across dual-lab operators and open hunting. Careful sign-offs ≠ severe-bug discovery.`,
+      ],
+      [
+        `"Only 2%–3% flips in hidden-name tests prove AI judging has zero bias site-wide."`,
+        `Those tests rule out large name bias on the two judges we replayed (Claude Opus 5.5 and Gemini 4 Neon)—not on the untested Bedrock judge trio that has issued ${fmt1(M.judge_split.ensemble_pct)}% of live rulings since Dec 15.`,
+      ],
+      [
+        `"${fmt1(rep.flag_to_confirm_pct)}% approval in the 5-agent vote means almost every flagged miss is a real bug."`,
+        `The quick 5-agent vote rejected just ${rep.rejected} of ${fmtN(totalVoted)} flags, yet ${Math.round(fAll.fail_pct)}%–${Math.round(fTag.fail_pct)}% of the resulting judged bug reports later failed full review as duplicates or invalid—and 0 of ${rchc.total_claimed_hc} claimed High/Critical survived.`,
+      ],
+    ];
+    document.getElementById('misreadings-grid').innerHTML = misreadings.map(([no, yes]) => `
+      <li>
+        <div class="no">${esc(no)}</div>
+        <div class="yes">${esc(yes)}</div>
+      </li>`).join('');
+
+    // METHOD & REPRO
+    const unrankedDrop = rep.rechecked_held - (meta.counts.graveyard_discovery + meta.counts.graveyard_holdout);
+    document.getElementById('wf-grid').innerHTML = [
+      [fmtN(rep.held), 'Total "no-bug" claims (GRV-*)'],
+      [fmtN(rep.to_check), `Eligible after −${fmtN(rep.own_skipped)} own-author skips`],
+      [fmtN(rep.rechecked_held), `Rechecked (−${fmtN(rep.left)} pending)`],
+      [fmtN(meta.counts.graveyard_discovery + meta.counts.graveyard_holdout), `Ranked labs (−${fmtN(unrankedDrop)} unranked)`],
+      [`${fmtN(meta.counts.graveyard_discovery)} / ${fmtN(meta.counts.graveyard_holdout)}`, '70% main sample / 30% locked test split'],
+    ].map(([b, s]) => `<div class="wf-step"><b>${b}</b><span>${s}</span></div>`).join('');
+
+    document.getElementById('method-list').innerHTML = [
+      `<li><strong>Frozen snapshot &amp; zero parse errors:</strong> Git HEAD <code>${meta.git_sha_short}</code> (${meta.git_commit_time}), PR <code>#${fmtN(meta.max_pr_number)}</code>, synchronized <code>/api/v1/snapshot</code> + full historical task-lease ledger (${fmtN(M.total_leases)} leases: ${fmtN(M.hunting_leases)} hunting, ${fmtN(M.review_leases)} review), <code>${meta.counts.yaml_failures}</code> YAML parse errors.</li>`,
+      `<li><strong>Clock alignment &amp; complete-day rule:</strong> Daily yield and codebase-decay curves run strictly on completed UTC days of the <strong>task-start clock</strong> (<code>leases.issued_at</code>, excluding review tasks, <code>Schnitzel</code> sweeps, and incomplete trailing day${M.partial_utc_date ? ` <code>${M.partial_utc_date}</code>` : ''}).</li>`,
+      `<li><strong>Locked 30% test split &amp; KSS variance decomposition:</strong> 30% of bug reports and "no-bug" claims were sealed prior to modeling and evaluated once. Human-setup vs. AI-model variance uses Leave-One-Out KSS correction (Kline–Saggio–Sølvsten 2020) verified by split-sample, permutation placebo, and synthetic recovery.</li>`,
+      `<li><strong>Hidden-name judge experiment (${rctCallsTotal} calls):</strong> Controlled replay of ${prct.n_findings} bug reports (${prct.n_ok_calls} calls across Claude Opus 5.5 &amp; Gemini 4 Neon) and ${gmr.n_records} "no-bug" claims (${gmr.n_ok_calls} calls) across Rerun, Visible, Hidden, and Swapped model labels.</li>`,
+      `<li><strong>100% <code>libshrincs</code> file audit:</strong> Automated + manual verification across all ${fmtN(lib.total_records)} <code>PIN-R4-libshrincs*</code> markdown records (${lib.missing_files} missing files).</li>`,
+    ].join('');
+
+    document.getElementById('limits-list').innerHTML = [
+      `<li><strong>Untested Bedrock judge trio:</strong> ${fmt1(M.judge_split.ensemble_pct)}% of live rulings came from the Amazon Ergo / Grok / Kimi Bedrock ensemble, which our 541-call hidden-name experiment did not replay.</li>`,
+      `<li><strong>Awaiting human sign-off:</strong> ${M.valid_high - M.human_confirmed_high} of ${M.valid_high} valid High-severity findings have not yet received human Expert Badge confirmation.</li>`,
+      `<li><strong>Single-platform window:</strong> Results cover the first 12 days of <code>shrincs.review</code>; cross-swarm comparison (including <code>ecdsa.fail</code>) is underway in our companion research repository.</li>`,
+      ...meta.caveats.slice(0, 2).map((c) => `<li>${esc(c)}</li>`),
+    ].join('');
+
+    document.getElementById('repro-code').textContent =
+`# Pinned snapshot: ${meta.git_sha} (PR #${fmtN(meta.max_pr_number)}, ${meta.git_commit_time})
+# Snapshot SHA-256: ${M.snapshot_sha256}
+# Canonical research repo: ~/dev/github/agent-swarm-audits/
+
+cd ~/dev/github/agent-swarm-audits
+python src/export_deep_dive.py    # regenerates all 6 frontend JSON tables (never touches HTML)
+bash scripts/verify_all.sh        # asserts data parity, claim-regression lint & Playwright 1280/390`;
+  })();
+  </script>
+</body>
+</html>
